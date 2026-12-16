@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#06090f">
+<title>Jarvis</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#06090f;--panel:#0c131e;--line:#1b293c;--ink:#e7f2ff;--dim:#8ea3bb;--cy:#3fd4ff;--red:#e0453a;--ok:#46e0a0;color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(120% 60% at 50% 0,#0b1a2b 0,var(--bg) 60%);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+h1,h2,.brand{font-family:Rajdhani,Inter,sans-serif;letter-spacing:.04em;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
+input,select,textarea{width:100%;background:#08101a;border:1px solid var(--line);border-radius:12px;padding:12px;font-size:16px}
+textarea{resize:vertical;min-height:96px}
+label{display:block;font-size:14px;color:var(--dim);margin:14px 0 6px}
+.btn{background:var(--cy);color:#02121b;font-weight:600;border-radius:12px;padding:12px 18px;min-height:46px}
+.btn.ghost{background:#0f1b2a;color:var(--ink);border:1px solid var(--line)}
+.btn:disabled{opacity:.5}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.hint{font-size:13px;color:var(--dim)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{display:flex;align-items:center;gap:10px;padding:12px 16px}
+.brand{font-size:24px;font-weight:700;color:var(--cy)}
+#st{font-size:13px;color:var(--dim);flex:1}
+#st::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ok);margin-right:6px;vertical-align:1px}
+.ico{width:44px;height:44px;display:grid;place-items:center;border-radius:12px;color:var(--dim)}
+.ico svg{width:24px;height:24px}
+main{flex:1;overflow:hidden;position:relative}
+.view{position:absolute;inset:0;overflow-y:auto;padding:4px 16px 24px;display:none}
+.view.on{display:block}
+#v-chat.on{display:flex;flex-direction:column;padding-bottom:0}
+</style>
+<header>
+  <span class="brand">J.A.R.V.I.S.</span>
+  <span id="st">В сети</span>
+  <button class="ico" data-tab="cfg" aria-label="Настройки"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+</header>
+<main>
+
+<style>
+.orbwrap{display:flex;flex-direction:column;align-items:center;gap:8px;padding:4px 0;flex:none}
+#orb{position:relative;width:min(38vw,170px,22vh);aspect-ratio:1;border-radius:50%;display:grid;place-items:center}
+#orb i{position:absolute;inset:0;border-radius:50%;border:2px solid var(--cy);opacity:.35}
+#orb i:nth-child(1){inset:0;border-style:dashed;animation:spin 18s linear infinite}
+#orb i:nth-child(2){inset:12%;border-width:6px;border-color:var(--cy) transparent var(--cy) transparent;opacity:.6;animation:spin 7s linear infinite reverse}
+#orb i:nth-child(3){inset:26%;opacity:.5}
+#orb b{width:34%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#e8fbff 0,var(--cy) 45%,#0a5a7a 100%);box-shadow:0 0 40px var(--cy),0 0 90px #3fd4ff55;transition:transform .3s}
+#orbt{font-size:13px;color:var(--dim)}
+#orb.listen b{animation:pulse .9s ease-in-out infinite;background:radial-gradient(circle,#fff 0,#ff8a7f 45%,var(--red) 100%);box-shadow:0 0 40px var(--red),0 0 90px #e0453a66}
+#orb.listen i{border-color:var(--red)}
+#orb.think i:nth-child(2){animation-duration:1.2s}
+#orb.speak b{animation:pulse .5s ease-in-out infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{50%{transform:scale(1.18)}}
+#log{flex:1;overflow-y:auto;padding:8px 0;display:flex;flex-direction:column;gap:8px}
+.m{max-width:86%;padding:10px 14px;border-radius:16px;white-space:pre-wrap;overflow-wrap:anywhere}
+.m.me{align-self:flex-end;background:#123047;border-bottom-right-radius:4px}
+.m.ai{align-self:flex-start;background:var(--panel);border:1px solid var(--line);border-bottom-left-radius:4px}
+.m.sys{align-self:center;font-size:13px;color:var(--dim);background:none;padding:2px 8px;text-align:center}
+.m img,.m video{display:block;width:100%;border-radius:12px;margin-top:8px}
+.m a{color:var(--cy)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 0 8px;scrollbar-width:none;flex:none}
+.chips button{flex:none;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:8px 14px;font-size:14px;color:var(--dim);min-height:40px}
+.bar{display:flex;gap:8px;padding:8px 0 10px;flex:none}
+.bar input{flex:1;border-radius:999px;padding:12px 18px}
+.round{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:var(--cy);color:#02121b;flex:none}
+.round svg{width:22px;height:22px}
+.round.mic{background:#10202f;color:var(--cy);border:1px solid var(--line)}
+.round.mic.on{background:var(--red);color:#fff}
+</style>
+<section class="view on" id="v-chat">
+  <div class="orbwrap"><button id="orb" aria-label="Говорить"><i></i><i></i><i></i><b></b></button><span id="orbt">Нажмите и говорите</span></div>
+  <div id="log" aria-live="polite"></div>
+  <div class="chips" id="chips"></div>
+  <form class="bar" id="bar">
+    <input id="q" placeholder="Команда или вопрос…" autocomplete="off" enterkeyhint="send">
+    <button type="button" class="round mic" id="mic" aria-label="Микрофон"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+    <button class="round" aria-label="Отправить"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 12h15M13 6l6 6-6 6"/></svg></button>
+  </form>
+</section>
+
+<style>
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0}
+h2{font-size:26px;margin:8px 0 2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:10px;margin-top:12px}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.tile img,.tile video{display:block;width:100%;aspect-ratio:1;object-fit:cover;background:#08101a}
+.tile video{aspect-ratio:9/16}
+.tile p{margin:0;padding:8px 10px 0;font-size:13px;color:var(--dim);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tile .row{padding:8px 10px 10px}
+.tile .row button{font-size:13px;color:var(--cy);min-height:32px}
+.job{display:flex;justify-content:space-between;gap:10px;font-size:14px;color:var(--dim);padding:10px 0;border-top:1px solid var(--line)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:0 10px}
+</style>
+<section class="view" id="v-img">
+  <h2>Генерация фото</h2>
+  <p class="hint" id="imgP"></p>
+  <div class="card">
+    <label for="ip">Что нарисовать</label>
+    <textarea id="ip" placeholder="Например: кот-астронавт в неоновом Токио, кинематографичный свет"></textarea>
+    <div class="two">
+      <div><label for="isz">Формат</label><select id="isz"><option value="1024x1024">Квадрат</option><option value="1024x1536">Вертикальный</option><option value="1536x1024">Горизонтальный</option></select></div>
+      <div><label for="icnt">Сколько</label><select id="icnt"><option>1</option><option>2</option><option>4</option></select></div>
+    </div>
+    <div class="row" style="margin-top:14px"><button class="btn" id="igo">Сгенерировать</button><span class="hint" id="ist"></span></div>
+  </div>
+  <div class="grid" id="igal"></div>
+</section>
+
+<section class="view" id="v-vid">
+  <h2>Генерация видео</h2>
+  <p class="hint">Через fal.ai (по умолчанию Kling). Ролик готовится 1–5 минут — можно уйти в другие вкладки.</p>
+  <div class="card">
+    <label for="vp">Сцена</label>
+    <textarea id="vp" placeholder="Например: дрон пролетает над заснеженными горами на рассвете, медленно"></textarea>
+    <div class="two">
+      <div><label for="vdur">Длительность</label><select id="vdur"><option value="5">5 секунд</option><option value="10">10 секунд</option></select></div>
+      <div><label for="var">Формат</label><select id="var"><option value="9:16">9:16 — сторис</option><option value="16:9">16:9 — YouTube</option><option value="1:1">1:1</option></select></div>
+    </div>
+    <label for="vimg">Оживить фото (необязательно)</label>
+    <input type="file" id="vimg" accept="image/*">
+    <div class="row" style="margin-top:14px"><button class="btn" id="vgo">Создать видео</button></div>
+    <div id="jobs"></div>
+  </div>
+  <div class="grid" id="vgal"></div>
+</section>
+
+<section class="view" id="v-voice">
+  <h2>Генерация голоса</h2>
+  <div class="card">
+    <label for="vt">Текст для озвучки</label>
+    <textarea id="vt" placeholder="Добрый вечер, сэр. Все системы работают в штатном режиме."></textarea>
+    <div class="two">
+      <div><label for="vprov">Сервис</label><select id="vprov"><option value="openai">OpenAI</option><option value="eleven">ElevenLabs</option><option value="device">Голос телефона</option></select></div>
+      <div><label for="vvoice">Голос</label><select id="vvoice"></select></div>
+    </div>
+    <div class="row" style="margin-top:14px"><button class="btn" id="tgo">Озвучить</button><button class="btn ghost" id="eload" hidden>Загрузить мои голоса</button><span class="hint" id="tst"></span></div>
+  </div>
+  <div id="agal"></div>
+</section>
+
+<style>
+.pad{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,100px),1fr));gap:10px;margin-top:12px}
+.pad button{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 6px;min-height:84px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:13px;color:var(--ink)}
+.pad svg{width:26px;height:26px;color:var(--cy)}
+.pad button.on{border-color:var(--cy);background:#0e2433}
+.vol{display:flex;gap:12px;align-items:center;margin-top:12px}
+.vol input{padding:0;accent-color:var(--cy)}
+.only{font-size:12px;color:var(--dim)}
+</style>
+<section class="view" id="v-phone">
+  <h2>Управление телефоном</h2>
+  <p class="hint" id="phP"></p>
+  <div class="pad" id="pad"></div>
+  <div class="card vol"><span>Громкость</span><input type="range" id="volr" min="0" max="100" value="50"><span id="volv">50</span></div>
+  <div class="card" id="cmds"></div>
+  <div class="card"><h2 style="font-size:20px">Заметки</h2><div id="notes" class="hint">Скажите «Запомни …», и заметка появится здесь.</div></div>
+</section>
+
+<section class="view" id="v-cfg">
+  <h2>Настройки</h2>
+  <p class="hint">Ключи хранятся только на этом устройстве и отправляются напрямую в сервисы.</p>
+  <div class="card">
+    <label for="k-openai">Ключ OpenAI — разговор, фото, голос</label><input id="k-openai" data-k="openai" type="password" placeholder="sk-…">
+    <label for="k-fal">Ключ fal.ai — видео и фото FLUX</label><input id="k-fal" data-k="fal" type="password" placeholder="ключ из fal.ai/dashboard/keys">
+    <label for="k-eleven">Ключ ElevenLabs — реалистичный голос</label><input id="k-eleven" data-k="eleven" type="password" placeholder="необязательно">
+    <p class="hint">Где взять: platform.openai.com/api-keys · fal.ai/dashboard/keys · elevenlabs.io/app/settings/api-keys</p>
+  </div>
+  <div class="card">
+    <label for="c-name">Как Jarvis к вам обращается</label><input id="c-name" data-k="name">
+    <label for="c-rv">Голос ответов Jarvis</label><select id="c-rv" data-k="replyVoice"><option value="openai">OpenAI (onyx)</option><option value="eleven">ElevenLabs</option><option value="device">Голос телефона (бесплатно)</option><option value="off">Без голоса</option></select>
+    <label for="c-lang">Язык распознавания</label><select id="c-lang" data-k="lang"><option value="ru-RU">Русский</option><option value="hy-AM">Հայերեն</option><option value="en-US">English</option><option value="uk-UA">Українська</option></select>
+    <label for="c-ip">Фото через</label><select id="c-ip" data-k="imgProvider"><option value="openai">OpenAI</option><option value="fal">fal.ai (FLUX)</option></select>
+  </div>
+  <details class="card"><summary>Модели (для опытных)</summary>
+    <label for="m1">Модель чата OpenAI</label><input id="m1" data-k="chatModel">
+    <label for="m2">Модель картинок OpenAI</label><input id="m2" data-k="imgModel">
+    <label for="m3">Модель картинок fal.ai</label><input id="m3" data-k="falImg">
+    <label for="m4">Видео из текста (fal.ai)</label><input id="m4" data-k="videoModel">
+    <label for="m5">Видео из фото (fal.ai)</label><input id="m5" data-k="videoI2V">
+    <label for="m6">Модель голоса OpenAI</label><input id="m6" data-k="ttsModel">
+    <label for="m7">Голос OpenAI</label><input id="m7" data-k="ttsVoice">
+    <label for="m8">ID голоса ElevenLabs</label><input id="m8" data-k="elevenVoice">
+    <label for="m9">Модель ElevenLabs</label><input id="m9" data-k="elevenModel">
+    <div class="row" style="margin-top:14px"><button class="btn ghost" id="reset">Вернуть по умолчанию</button></div>
+  </details>
+  <div class="card" id="andCfg" hidden>
+    <h2 style="font-size:20px">Доступ к системе Android</h2>
+    <p class="hint">Чтобы Jarvis мог нажимать «Домой», «Назад», делать скриншоты и блокировать экран, включите его в специальных возможностях.</p>
+    <div class="row"><button class="btn" id="acc">Включить управление системой</button><button class="btn ghost" id="perm">Выдать разрешения</button><button class="btn ghost" id="asst">Сделать ассистентом по умолчанию</button></div>
+  </div>
+  <div class="card"><div class="row"><button class="btn ghost" id="clr">Очистить историю разговора</button></div></div>
+</section>
+</main>
+
+<style>
+nav{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--line);background:#070d16;padding-bottom:env(safe-area-inset-bottom)}
+nav button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0 6px;font-size:11px;color:var(--dim);min-height:56px}
+nav button svg{width:24px;height:24px}
+nav button.on{color:var(--cy)}
+#toast{position:fixed;left:50%;bottom:calc(80px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#132235;border:1px solid var(--line);padding:10px 16px;border-radius:12px;font-size:14px;max-width:90vw;opacity:0;pointer-events:none;transition:opacity .25s;z-index:9}
+#toast.on{opacity:1}
+dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:18px;width:min(92vw,420px);padding:18px}
+dialog::backdrop{background:#000a}
+</style>
+<nav id="nav">
+  <button data-tab="chat" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5"/></svg>Jarvis</button>
+  <button data-tab="img"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg>Фото</button>
+  <button data-tab="vid"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="6" width="13" height="12" rx="2.5"/><path d="m16 10 5-3v10l-5-3"/></svg>Видео</button>
+  <button data-tab="voice"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2"/></svg>Голос</button>
+  <button data-tab="phone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M11 18h2"/></svg>Телефон</button>
+</nav>
+<div id="toast" role="status"></div>
+<dialog id="dlg"><form method="dialog" id="dform"><h2 id="dt" style="font-size:22px"></h2><div id="df"></div><div class="row" style="margin-top:16px;justify-content:flex-end"><button class="btn ghost" value="no" type="button" id="dno">Отмена</button><button class="btn" value="ok">Готово</button></div></form></dialog>
+<input type="file" id="cam" accept="image/*" capture="environment" hidden>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const N=window.Android||null;
+const enc=encodeURIComponent,sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- настройки ---------- */
+const DEF={openai:'',fal:'',eleven:'',name:'сэр',replyVoice:'openai',lang:'ru-RU',imgProvider:'openai',
+ chatModel:'gpt-4.1-mini',imgModel:'gpt-image-1',falImg:'fal-ai/flux/dev',
+ videoModel:'fal-ai/kling-video/v2.1/standard/text-to-video',videoI2V:'fal-ai/kling-video/v2.1/standard/image-to-video',
+ voiceProvider:'openai',ttsModel:'gpt-4o-mini-tts',ttsVoice:'onyx',elevenVoice:'pNInz6obpgDQGcFmaJgB',elevenModel:'eleven_multilingual_v2'};
+const store=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}};
+let C={...DEF,...(store('jarvis.cfg')||{})};
+const save=()=>store('jarvis.cfg',C);
+const need=k=>{if(!C[k]){tab('cfg');throw new Error({openai:'Нужен ключ OpenAI',fal:'Нужен ключ fal.ai',eleven:'Нужен ключ ElevenLabs'}[k]+' — добавьте его в настройках.')}};
+const H=()=>({'Authorization':'Bearer '+C.openai,'Content-Type':'application/json'});
+const FH=()=>({'Authorization':'Key '+C.fal,'Content-Type':'application/json'});
+
+/* ---------- мост с Android ---------- */
+const cbs={};let cid=0;
+window.jarvisNative={
+ onHttp(id,r){cbs[id]&&cbs[id](r);delete cbs[id]},
+ onSpeech(t){setOrb('idle');heard(t)},
+ onPartial(t){$('#q').value=t},
+ onSpeechEnd(){if(orb==='listen')setOrb('idle')},
+ onSpeechError(e){setOrb('idle');toast('Не расслышал'+(e?': '+e:''))},
+ onTtsDone(){if(orb==='speak')setOrb('idle')},
+ trigger(c){if(c==='listen'){tab('chat');listen()}}
+};
+async function api(url,o={},bin=false){
+ o.method=o.method||(o.body?'POST':'GET');
+ if(N&&N.http){
+  const raw=await new Promise(ok=>{const id=++cid;cbs[id]=ok;N.http(JSON.stringify({url,method:o.method,headers:o.headers||{},body:o.body||null}),id)});
+  const r=typeof raw==='string'?JSON.parse(raw):raw;
+  if(r.error)throw new Error('Нет связи: '+r.error);
+  const bytes=Uint8Array.from(atob(r.b64||''),c=>c.charCodeAt(0));
+  if(r.status>=400)throw new Error(errText(r.status,new TextDecoder().decode(bytes)));
+  return bin?new Blob([bytes],{type:r.type||'audio/mpeg'}):JSON.parse(new TextDecoder().decode(bytes));
+ }
+ let r;try{r=await fetch(url,o)}catch(e){throw new Error('Нет связи с сервисом: '+e.message)}
+ if(!r.ok)throw new Error(errText(r.status,await r.text()));
+ return bin?r.blob():r.json();
+}
+function errText(s,t){try{const j=JSON.parse(t);t=j.error?.message||j.detail?.message||j.detail?.[0]?.msg||(typeof j.detail==='string'?j.detail:JSON.stringify(j.detail||j))}catch(e){}
+ if(s===401)return 'Ключ не подошёл (401). Проверьте его в настройках.';
+ if(s===429)return 'Лимит или нет средств на счёте сервиса (429).';
+ return `Ошибка ${s}: ${String(t).slice(0,220)}`}
+
+/* ---------- интерфейс ---------- */
+function tab(t){$$('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+t));$$('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));if(t==='phone')renderNotes()}
+$$('[data-tab]').forEach(b=>b.onclick=()=>tab(b.dataset.tab));
+let tt;function toast(m){const e=$('#toast');e.textContent=m;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),3200)}
+let orb='idle';
+function setOrb(s){orb=s;$('#orb').className=s;$('#mic').classList.toggle('on',s==='listen');
+ $('#orbt').textContent={idle:'Нажмите и говорите',listen:'Слушаю…',think:'Думаю…',speak:'Говорю… (нажмите, чтобы прервать)'}[s];
+ $('#st').textContent={idle:N?'Android · полный доступ':'Веб-версия',listen:'Микрофон включён',think:'Обработка',speak:'Ответ'}[s]}
+const log=$('#log');
+function addMsg(who,text,html=''){const d=document.createElement('div');d.className='m '+who;d.textContent=text;if(html)d.insertAdjacentHTML('beforeend',html);log.append(d);log.scrollTop=log.scrollHeight;return d}
+function linkMsg(text,url){addMsg('sys',text+' ',`<a href="${esc(url)}" target="_blank" rel="noopener">Открыть</a>`)}
+
+function form(title,fields){return new Promise(ok=>{const d=$('#dlg');$('#dt').textContent=title;
+ $('#df').innerHTML=fields.map((f,i)=>`<label for="f${i}">${esc(f.l)}</label>${f.area?`<textarea id="f${i}">${esc(f.v||'')}</textarea>`:`<input id="f${i}" type="${f.t||'text'}" value="${esc(f.v||'')}" placeholder="${esc(f.p||'')}">`}`).join('');
+ const done=v=>{d.close();ok(v)};
+ $('#dform').onsubmit=e=>{e.preventDefault();done(fields.map((f,i)=>$('#f'+i).value.trim()))};
+ $('#dno').onclick=()=>done(null);d.showModal();setTimeout(()=>$('#f0')?.focus(),50)})}
+
+/* ---------- голос: слушать ---------- */
+let rec;
+function listen(){
+ if(orb==='listen'){stopListen();return}
+ stopAudio();
+ if(N&&N.listen){setOrb('listen');N.listen(C.lang);return}
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){toast('Браузер не умеет распознавать речь — откройте в Chrome или поставьте Android-приложение');return}
+ rec=new SR();rec.lang=C.lang;rec.interimResults=true;rec.maxAlternatives=1;
+ rec.onresult=e=>{const r=e.results[e.results.length-1];$('#q').value=r[0].transcript;if(r.isFinal){setOrb('idle');heard(r[0].transcript)}};
+ rec.onerror=e=>{setOrb('idle');toast(e.error==='not-allowed'?'Разрешите доступ к микрофону':'Микрофон: '+e.error)};
+ rec.onend=()=>{if(orb==='listen')setOrb('idle')};
+ setOrb('listen');try{rec.start()}catch(e){setOrb('idle')}
+}
+function stopListen(){try{N&&N.stopListen?N.stopListen():rec&&rec.stop()}catch(e){}setOrb('idle')}
+function heard(t){$('#q').value='';handle(t)}
+
+/* ---------- голос: говорить ---------- */
+let audio;
+function stopAudio(){try{audio&&audio.pause();speechSynthesis?.cancel();N&&N.stopSpeak&&N.stopSpeak()}catch(e){}if(orb==='speak')setOrb('idle')}
+async function tts(text,prov,voice){
+ if(prov==='eleven'){need('eleven');return api('https://api.elevenlabs.io/v1/text-to-speech/'+enc(voice||C.elevenVoice)+'?output_format=mp3_44100_128',{headers:{'xi-api-key':C.eleven,'Content-Type':'application/json',Accept:'audio/mpeg'},body:JSON.stringify({text,model_id:C.elevenModel})},true)}
+ need('openai');const b={model:C.ttsModel,voice:voice||C.ttsVoice,input:text};
+ if(/gpt-4o/.test(C.ttsModel))b.instructions='Спокойный, уверенный голос британского ИИ-дворецкого, слегка ироничный.';
+ return api('https://api.openai.com/v1/audio/speech',{headers:H(),body:JSON.stringify(b)},true)
+}
+function deviceSay(t){if(N&&N.speak){N.speak(t,C.lang);return}
+ if(!window.speechSynthesis){setOrb('idle');return}const u=new SpeechSynthesisUtterance(t);u.lang=C.lang;u.rate=1.05;u.onend=()=>{if(orb==='speak')setOrb('idle')};speechSynthesis.speak(u)}
+async function say(text){
+ text=String(text||'').replace(/[*_#`>]/g,'').replace(/https?:\S+/g,'').trim();
+ if(!text||C.replyVoice==='off'){setOrb('idle');return}
+ setOrb('speak');
+ const prov=C.replyVoice;
+ if(prov==='device'||!C[prov==='eleven'?'eleven':'openai']){deviceSay(text);return}
+ try{const blob=await tts(text.slice(0,1500),prov);audio=new Audio(URL.createObjectURL(blob));audio.onended=()=>{if(orb==='speak')setOrb('idle')};await audio.play()}
+ catch(e){deviceSay(text)}
+}
+
+/* ---------- мозг: OpenAI с функциями ---------- */
+const T=(name,description,props={},required=Object.keys(props))=>({type:'function',function:{name,description,parameters:{type:'object',properties:props,required}}});
+const s=d=>({type:'string',description:d}),n=d=>({type:'number',description:d}),e=(...v)=>({type:'string',enum:v});
+const TOOLS=[
+ T('call','Позвонить контакту или на номер',{target:s('Имя контакта как в телефонной книге или номер')}),
+ T('sms','Отправить SMS',{target:s('Имя контакта или номер'),text:s('Текст сообщения')}),
+ T('open_app','Открыть приложение на телефоне',{name:s('Название приложения, например Telegram, YouTube, Камера')}),
+ T('flashlight','Включить или выключить фонарик',{on:{type:'boolean'}}),
+ T('volume','Установить громкость мультимедиа',{level:n('0–100')}),
+ T('volume_step','Сделать громче, тише, выключить или включить звук мультимедиа',{action:e('up','down','mute','unmute')}),
+ T('ringer','Режим звонка: обычный, вибрация, беззвучный',{mode:e('normal','vibrate','silent')}),
+ T('dnd','Режим «Не беспокоить»',{on:{type:'boolean'}}),
+ T('brightness','Яркость экрана: точное значение или шаг',{level:n('0–100'),step:e('up','down')},[]),
+ T('whatsapp','Отправить сообщение в WhatsApp',{target:s('Имя контакта или номер'),text:s('Текст')}),
+ T('youtube','Найти и открыть видео на YouTube',{query:s('запрос')}),
+ T('alarm','Поставить будильник',{hour:n('0–23'),minute:n('0–59'),label:s('подпись')},['hour','minute']),
+ T('timer','Запустить таймер',{seconds:n('длительность в секундах'),label:s('подпись')},['seconds']),
+ T('navigate','Построить маршрут на карте',{destination:s('адрес или место')}),
+ T('search','Найти в интернете',{query:s('запрос')}),
+ T('music','Включить музыку',{query:s('исполнитель, песня или жанр')}),
+ T('media','Управление плеером',{action:e('play','pause','next','previous')}),
+ T('system','Системное действие Android',{action:e('home','back','recents','notifications','quick_settings','lock','screenshot')}),
+ T('settings','Открыть раздел настроек телефона',{section:e('wifi','bluetooth','internet','airplane','display','sound','battery','location','nfc','dnd','apps','accessibility','all')}),
+ T('status','Узнать заряд батареи, сеть, громкость'),
+ T('photo','Открыть камеру, чтобы сфотографировать',{front:{type:'boolean',description:'true — селфи'}},[]),
+ T('generate_image','Сгенерировать изображение по описанию',{prompt:s('подробное описание на английском'),size:e('1024x1024','1024x1536','1536x1024')},['prompt']),
+ T('generate_video','Сгенерировать видеоролик (готовится несколько минут)',{prompt:s('описание сцены и движения камеры на английском'),duration:e('5','10'),aspect:e('9:16','16:9','1:1')},['prompt']),
+ T('generate_voice','Озвучить текст и сохранить аудиофайл',{text:s('текст для озвучки')}),
+ T('note','Сохранить заметку',{text:s('текст')}),
+ T('notes','Прочитать сохранённые заметки')
+];
+const SYS=()=>`Ты — J.A.R.V.I.S., личный ИИ-ассистент в телефоне. Отвечай на языке пользователя, коротко (1–3 предложения, это озвучивается), с лёгкой британской учтивостью и иронией. Обращайся к пользователю «${C.name}». Ты управляешь телефоном через функции — вызывай их, когда просят действие, можно несколько подряд. Сообщай только то, что реально вернула функция. Для картинок и видео сам пиши выразительный промпт на английском. Сейчас ${new Date().toLocaleString('ru-RU')}. Платформа: ${N?'Android-приложение с доступом к системе':'веб-версия в браузере, часть функций ограничена'}.`;
+let hist=store('jarvis.hist')||[];
+function trim(){while(hist.length>30)hist.shift();while(hist.length&&hist[0].role!=='user')hist.shift();store('jarvis.hist',hist)}
+const LBL={call:'Звонок',sms:'SMS',open_app:'Приложение',flashlight:'Фонарик',volume:'Громкость',alarm:'Будильник',timer:'Таймер',navigate:'Карты',search:'Поиск',music:'Музыка',media:'Плеер',system:'Система',settings:'Настройки',status:'Состояние',photo:'Камера',generate_image:'Фото',generate_video:'Видео',generate_voice:'Голос',note:'Заметка',notes:'Заметки'};
+
+let busy=false;
+async function handle(text){
+ text=text.trim();if(!text||busy)return;
+ stopAudio();addMsg('me',text);
+ {let r;try{r=await local(text,!!C.openai)}catch(x){r=x.message}if(r!==false){addMsg('ai',r);say(r);return}}
+ if(!C.openai){const m='Для свободного разговора добавьте ключ OpenAI в настройках. Без ключа я выполняю команды телефона — скажите «Что ты умеешь?», чтобы увидеть список.';addMsg('ai',m);say('Для разговора нужен ключ OpenAI. Команды телефона я выполняю и без него.');return}
+ busy=true;setOrb('think');
+ hist.push({role:'user',content:text});trim();
+ try{
+  for(let i=0;i<6;i++){
+   const r=await api('https://api.openai.com/v1/chat/completions',{headers:H(),body:JSON.stringify({model:C.chatModel,messages:[{role:'system',content:SYS()},...hist],tools:TOOLS})});
+   const m=r.choices[0].message;hist.push(m);
+   if(!m.tool_calls?.length){trim();addMsg('ai',m.content||'Готово.');busy=false;say(m.content);return}
+   for(const tc of m.tool_calls){let a={};try{a=JSON.parse(tc.function.arguments||'{}')}catch(x){}
+    let out;try{out=await run(tc.function.name,a)}catch(x){out='Ошибка: '+x.message}
+    addMsg('sys',(LBL[tc.function.name]||tc.function.name)+' · '+out);
+    hist.push({role:'tool',tool_call_id:tc.id,content:String(out)})}
+  }
+  addMsg('ai','Готово.');
+ }catch(x){hist=hist.filter(m=>!(m.role==='user'&&m.content===text));addMsg('ai',x.message);setOrb('idle')}
+ busy=false;trim();
+}
+
+/* ---------- голосовые команды телефона (работают мгновенно и без ключа) ---------- */
+const NUMW={ноль:0,один:1,одну:1,одна:1,первый:1,два:2,две:2,три:3,четыре:4,пять:5,шесть:6,семь:7,восемь:8,девять:9,десять:10,одиннадцать:11,двенадцать:12,тринадцать:13,четырнадцать:14,пятнадцать:15,шестнадцать:16,семнадцать:17,восемнадцать:18,девятнадцать:19,двадцать:20,тридцать:30,сорок:40,пятьдесят:50,шестьдесят:60,семьдесят:70,восемьдесят:80,девяносто:90,сто:100};
+function words2num(t){const w=t.split(' '),o=[];for(let i=0;i<w.length;i++){const v=NUMW[w[i]];if(v===undefined){o.push(w[i]);continue}
+ const nx=NUMW[w[i+1]];if(v>=20&&v%10===0&&nx!==undefined&&nx<10){o.push(String(v+nx));i++}else o.push(String(v))}return o.join(' ')}
+function norm(t){let l=t.toLowerCase().replace(/ё/g,'е').replace(/(?<![а-яa-z])(джарвис|jarvis|пожалуйста|будь добр|будь другом|слушай|эй)(?![а-яa-z])/g,' ')
+ .replace(/[!?.,;«»"]/g,' ').replace(/\s+/g,' ').trim();
+ l=l.replace(/полчаса/g,'30 минут').replace(/полминуты/g,'30 секунд').replace(/(?<![а-я])половину(?![а-я])/g,'50');
+ return words2num(l)}
+const UNIT=u=>/^сек/.test(u)?1:/^час/.test(u)?3600:60;
+const pct=l=>/(максимум|максимальн|на всю|100)/.test(l)?100:/(минимум|минимальн)/.test(l)?5:null;
+/* Каждое правило: [шаблон, действие]. ai:true — при наличии ключа OpenAI отдаём ИИ (он напишет промпт лучше). */
+const RULES=[
+ [/(что ты умеешь|что умеешь|список команд|какие команды|помощь|что тебе сказать)/,()=>{tab('phone');$('#cmds').scrollIntoView({behavior:'smooth'});return 'Вот что можно сказать, '+C.name+'. Нажмите на фразу, чтобы вставить её.'}],
+ [/^(стоп|хватит|замолчи|тихо|отмена|не надо)$/,()=>{stopAudio();return 'Слушаюсь.'}],
+ [/(который час|сколько времени|сколько сейчас времени)/,()=>'Сейчас '+new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})],
+ [/(какое (сегодня )?число|какой (сегодня )?день|какая (сегодня )?дата)/,()=>'Сегодня '+new Date().toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'})],
+ // фонарик
+ [/(фонар|подсвет)/,l=>run('flashlight',{on:!/(выкл|погас|отключ|убери|потуши)/.test(l)})],
+ // звонки и сообщения
+ [/^(?:позвони|набери|звони|вызови|набрать|сделай звонок|соедини с|звонок)\s+(?:на номер\s+|по номеру\s+)?(.+)/,(l,m)=>run('call',{target:m[1]})],
+ [/^(?:напиши|отправь|пошли|скинь)\s+(?:в\s+)?(?:ватсап|вотсап|вацап|whatsapp|ватсапе)\s+(\S+)\s+(?:что\s+)?(.+)/,(l,m)=>run('whatsapp',{target:m[1],text:m[2]})],
+ [/^(?:напиши|отправь|пошли|скинь)\s+(?:смс|sms|эсэмэску|сообщение)\s+(\S+)\s+(?:что\s+)?(.+)/,(l,m)=>run('sms',{target:m[1],text:m[2]})],
+ [/^(?:напиши|передай|сообщи)\s+(\S+)\s+что\s+(.+)/,(l,m)=>run('sms',{target:m[1],text:m[2]})],
+ // будильник, таймер, напоминание
+ [/(?:будильник|разбуди(?: меня)?)\s*(?:на|в)?\s*(\d{1,2})(?:\s*(?::|час[а-яa-z]*)?\s*(\d{1,2}))?\s*(?:минут[а-яa-z]*)?\s*(утра|вечера|дня|ночи)?/,(l,m)=>{let h=+m[1];if(/(вечера|дня)/.test(m[3]||'')&&h<12)h+=12;if(m[3]==='ночи'&&h===12)h=0;return run('alarm',{hour:h,minute:+(m[2]||0)})}],
+ [/напомни[а-яa-z]*\s+(?:мне\s+)?через\s+(\d+)?\s*(сек[а-яa-z]*|мин[а-яa-z]*|час[а-яa-z]*)\s*(.*)/,(l,m)=>run('timer',{seconds:(+m[1]||1)*UNIT(m[2]),label:m[3]?'Напоминаю: '+m[3]:'Время вышло'})],
+ [/через\s+(\d+)?\s*(сек[а-яa-z]*|мин[а-яa-z]*|час[а-яa-z]*)\s+напомни[а-яa-z]*\s*(?:мне\s+)?(.*)/,(l,m)=>run('timer',{seconds:(+m[1]||1)*UNIT(m[2]),label:m[3]?'Напоминаю: '+m[3]:'Время вышло'})],
+ [/(?:таймер|засеки|отсчитай|поставь таймер)\s*(?:на)?\s*(\d+)?\s*(сек[а-яa-z]*|мин[а-яa-z]*|час[а-яa-z]*)?/,(l,m)=>run('timer',{seconds:(+m[1]||1)*UNIT(m[2]||'мин')})],
+ // звук и режимы
+ [/(беззвучн|выключи звук|отключи звук|без звука|убери звук)/,()=>run('ringer',{mode:'silent'})],
+ [/(вибраци|на вибро)/,()=>run('ringer',{mode:'vibrate'})],
+ [/(включи звук|обычный режим|верни звук)/,()=>run('ringer',{mode:'normal'})],
+ [/не беспокоить/,l=>run('dnd',{on:!/(выкл|отключ|убери)/.test(l)})],
+ [/(?:громкость|звук)\s*(?:на)?\s*(\d+)/,(l,m)=>run('volume',{level:+m[1]})],
+ [/громкость/,l=>{const p=pct(l);return p!=null?run('volume',{level:p}):run('volume_step',{action:/(убав|уменьш|тише|пониз)/.test(l)?'down':'up'})}],
+ [/(громче|прибавь|погромче|сделай громче)/,()=>run('volume_step',{action:'up'})],
+ [/(тише|убавь|потише|сделай тише)/,()=>run('volume_step',{action:'down'})],
+ // яркость
+ [/яркост[а-яa-z]*\s*(?:на)?\s*(\d+)/,(l,m)=>run('brightness',{level:+m[1]})],
+ [/(ярче|прибавь яркость|увеличь яркость)/,()=>run('brightness',{step:'up'})],
+ [/(темнее|убавь яркость|уменьши яркость|приглуши экран)/,()=>run('brightness',{step:'down'})],
+ [/яркост/,l=>{const p=pct(l);return run('brightness',p!=null?{level:p}:{step:'up'})}],
+ // сеть и настройки
+ [/(wi-?fi|вай-?фай|вайфай|wifi)/,()=>run('settings',{section:'wifi'})],
+ [/(блютуз|bluetooth|блютус)/,()=>run('settings',{section:'bluetooth'})],
+ [/(режим полета|авиарежим|режим самолета)/,()=>run('settings',{section:'airplane'})],
+ [/(геолокац|gps|джипиэс|местоположени|локаци)/,()=>run('settings',{section:'location'})],
+ [/(мобильн[а-яa-z]* (?:интернет|данн)|передач[а-яa-z]* данных)/,()=>run('settings',{section:'internet'})],
+ [/(nfc|нфс|бесконтактн)/,()=>run('settings',{section:'nfc'})],
+ [/(экономи[а-яa-z]* (?:батаре|заряд|энерги))/,()=>run('settings',{section:'battery'})],
+ [/^(?:открой |зайди в )?настройки( телефона)?$/,()=>run('settings',{section:'all'})],
+ // системные действия
+ [/(скриншот|снимок экрана|сфоткай экран|скрин экрана)/,()=>run('system',{action:'screenshot'})],
+ [/(заблокируй|блокировк|выключи экран|погаси экран)/,()=>run('system',{action:'lock'})],
+ [/(домой|на главный|главный экран|рабочий стол)/,()=>run('system',{action:'home'})],
+ [/^(назад|вернись|вернись назад|шаг назад)$/,()=>run('system',{action:'back'})],
+ [/(недавние|последние приложения|открытые приложения|переключи приложение)/,()=>run('system',{action:'recents'})],
+ [/(быстрые настройки)/,()=>run('system',{action:'quick_settings'})],
+ [/(уведомлени|шторк)/,()=>run('system',{action:'notifications'})],
+ // плеер и музыка
+ [/(пауза|останови (?:музыку|видео|песню)|поставь на паузу|стоп музык)/,()=>run('media',{action:'pause'})],
+ [/(продолжи|сними с паузы|воспроизведи$|продолжай играть)/,()=>run('media',{action:'play'})],
+ [/(следующ|дальше|переключи (?:трек|песню)|другую песню)/,()=>run('media',{action:'next'})],
+ [/(предыдущ|верни (?:трек|песню)|прошл[а-яa-z]* (?:трек|песн))/,()=>run('media',{action:'previous'})],
+ [/(?:найди|включи|открой|покажи)\s+(?:на|в)\s+(?:ютубе?|youtube)\s+(.+)/,(l,m)=>run('youtube',{query:m[1]})],
+ [/^(?:включи|поставь|сыграй|играй)\s+(?:музыку|песню|трек)\s*(.*)/,(l,m)=>run('music',{query:m[1]||'музыка'})],
+ // карты и поиск
+ [/(?:маршрут|как доехать|как добраться|как дойти|проложи путь|навигаци[а-яa-z]*|поехали|вези меня|отвези меня)\s*(?:до|в|на|к)?\s+(.+)/,(l,m)=>run('navigate',{destination:m[1]})],
+ [/(где я|мое местоположение|покажи меня на карте)/,()=>run('navigate',{destination:'Current Location'})],
+ [/^(?:найди|поищи|загугли|погугли)\s+(?:в интернете\s+)?(.+)/,(l,m)=>run('search',{query:m[1]})],
+ // камера и состояние
+ [/^(?:сделай |открой )?(селфи|фронтальн[а-яa-z]* камер[а-яa-z]*)$/,()=>run('photo',{front:true})],
+ [/^(?:сфотографируй|сделай (?:фото|снимок|фотку)|открой камеру|камера|сфоткай)$/,()=>run('photo',{})],
+ [/(батаре|заряд|состояние телефона|сколько процентов)/,()=>run('status',{})],
+ // заметки
+ [/(удали|очисти|сотри) (все )?заметки/,()=>{store('jarvis.notes',[]);return 'Заметки удалены'}],
+ [/(мои заметки|прочитай заметки|покажи заметки|что я (?:просил|попросил) запомнить)/,()=>run('notes',{})],
+ [/^(?:запомни|запиши|заметка)\s*(?:что\s+)?(.+)/,(l,m)=>run('note',{text:m[1]})],
+ // генерация (с ключом OpenAI — через ИИ, он напишет промпт лучше)
+ [/^(?:нарисуй|сгенерируй (?:картинку|фото|изображение)|создай (?:картинку|изображение|фото))\s+(.+)/,(l,m)=>run('generate_image',{prompt:m[1]}),true],
+ [/^(?:сними|сгенерируй|создай|сделай)\s+видео\s+(.+)/,(l,m)=>run('generate_video',{prompt:m[1]}),true],
+ [/^(?:озвучь|скажи голосом|прочитай вслух)\s+(.+)/,(l,m)=>run('generate_voice',{text:m[1]}),true],
+ // приложения — последним, чтобы не перехватывать «открой камеру» и т.п.
+ [/^(?:открой|запусти|зайди в|включи приложение|открой приложение)\s+(.+)/,(l,m)=>run('open_app',{name:m[1]})],
+ [/^(привет|здравствуй|добрый (?:день|вечер)|доброе утро|ты тут|ты здесь)$/,()=>`К вашим услугам, ${C.name}.`,true]
+];
+async function local(text,hasAI){
+ const l=norm(text);if(!l)return false;
+ for(const [re,fn,ai] of RULES){const m=l.match(re);if(!m)continue;if(ai&&hasAI)return false;return await fn(l,m)}
+ return false;
+}
+const CMDS=[
+ ['Звонки и сообщения',['Позвони маме','Набери +374 номер','Напиши Ане что я опоздаю на 10 минут','Отправь смс Армену буду в 7','Напиши в WhatsApp Давиду привет как дела']],
+ ['Будильник и время',['Разбуди меня в семь тридцать','Будильник на 8 вечера','Таймер на пять минут','Напомни через 20 минут выключить плиту','Который час?','Какое сегодня число?']],
+ ['Звук и экран',['Громче','Тише','Громкость на 40','Громкость на максимум','Беззвучный режим','Режим вибрации','Включи звук','Включи не беспокоить','Яркость на 70','Ярче','Темнее']],
+ ['Фонарик и камера',['Включи фонарик','Выключи фонарик','Сделай фото','Селфи']],
+ ['Система',['Домой','Назад','Недавние приложения','Открой уведомления','Быстрые настройки','Сделай скриншот','Заблокируй телефон']],
+ ['Сеть и настройки',['Включи Wi‑Fi','Bluetooth','Режим полёта','Геолокация','Мобильный интернет','Экономия батареи','Открой настройки','Какой заряд?']],
+ ['Приложения и музыка',['Открой Telegram','Запусти YouTube','Включи музыку Queen','Пауза','Продолжи','Следующая песня','Найди на YouTube рецепт пахлавы']],
+ ['Карты и поиск',['Маршрут до площади Республики','Как доехать до аэропорта Звартноц','Где я?','Найди курс доллара']],
+ ['Заметки',['Запомни купить молоко','Мои заметки','Удали все заметки']],
+ ['Генерация',['Нарисуй кота-астронавта в неоновом городе','Сними видео волны разбиваются о скалы на закате','Озвучь добрый вечер сэр']],
+ ['Управление Jarvis',['Что ты умеешь?','Стоп']]
+];
+function renderCmds(){$('#cmds').innerHTML='<h2 style="font-size:20px">Что сказать Jarvis</h2><p class="hint">Говорите своими словами — эти фразы понимаются сразу, даже без интернета для ИИ. Нажмите на фразу — она появится в строке ввода, отправьте её или скажите голосом.</p>'+
+ CMDS.map(([g,a])=>`<p style="margin:14px 0 6px;font-weight:600">${esc(g)}</p><div class="chips" style="flex-wrap:wrap;overflow:visible">${a.map(x=>`<button data-say="${esc(x)}">${esc(x)}</button>`).join('')}</div>`).join('');
+ $$('[data-say]').forEach(b=>b.onclick=()=>{tab('chat');const q=$('#q');q.value=b.dataset.say;q.focus()})}
+
+/* ---------- выполнение функций ---------- */
+const digits=t=>{const d=String(t).replace(/[^\d+]/g,'');return d.length>=3?d:''};
+function openUrl(url,msg){if(N&&N.openUrl)return N.openUrl(url)||msg;const w=window.open(url,'_blank');if(!w)linkMsg(msg,url);return msg}
+const APPS=[[/(youtube|ютуб)/,'https://youtube.com'],[/(telegram|телеграм)/,'tg://'],[/(whatsapp|ватсап|вотсап)/,'https://wa.me'],[/(instagram|инстаграм)/,'https://instagram.com'],[/(tiktok|тикток|тик ток)/,'https://tiktok.com'],[/(spotify|спотифай)/,'https://open.spotify.com'],[/(карты|maps)/,'https://maps.google.com'],[/(gmail|почт)/,'https://mail.google.com'],[/(вк|вконтакте|vk)/,'https://vk.com'],[/(chatgpt|чатгпт)/,'https://chat.openai.com'],[/(claude|клод)/,'https://claude.ai']];
+function webApp(name){const l=name.toLowerCase();const a=APPS.find(([r])=>r.test(l));return a?openUrl(a[1],'Открываю '+name):'В веб-версии я не могу открыть «'+name+'» — это умеет Android-приложение'}
+let torchStream;
+async function torch(on){try{
+ if(!torchStream){if(!on)return 'Фонарик и так выключен';torchStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}})}
+ const t=torchStream.getVideoTracks()[0];if(!t.getCapabilities?.().torch)throw 0;
+ await t.applyConstraints({advanced:[{torch:on}]});if(!on){t.stop();torchStream=null}
+ return on?'Фонарик включён':'Фонарик выключен'}catch(x){torchStream?.getTracks().forEach(t=>t.stop());torchStream=null;return 'Браузер не даёт управлять фонариком на этом телефоне'}}
+function beep(){try{const a=new (window.AudioContext||window.webkitAudioContext)();for(let i=0;i<6;i++){const o=a.createOscillator(),g=a.createGain();o.frequency.value=880;o.connect(g);g.connect(a.destination);g.gain.setValueAtTime(.3,a.currentTime+i*.5);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+i*.5+.4);o.start(a.currentTime+i*.5);o.stop(a.currentTime+i*.5+.4)}}catch(x){}}
+function ring(label){beep();navigator.vibrate?.([400,200,400,200,400]);try{Notification.permission==='granted'&&new Notification('Jarvis',{body:label})}catch(x){}addMsg('ai','⏰ '+label);say(label)}
+function webTimer(sec,label){try{Notification.requestPermission?.()}catch(x){}setTimeout(()=>ring(label||'Время вышло, '+C.name),sec*1000);return `Таймер на ${fmt(sec)} запущен (держите приложение открытым)`}
+function webAlarm({hour,minute=0,label}){const d=new Date();d.setHours(hour,minute,0,0);if(d<=new Date())d.setDate(d.getDate()+1);webTimer((d-new Date())/1000,label||'Будильник, '+C.name);return `Будильник на ${String(hour).padStart(2,'0')}:${String(minute).padStart(2,'0')} поставлен в приложении (в веб-версии оно должно оставаться открытым)`}
+const fmt=s=>s>=3600?Math.round(s/360)/10+' ч':s>=60?Math.round(s/6)/10+' мин':Math.round(s)+' с';
+async function webStatus(){const p=[];try{const b=await navigator.getBattery();p.push(`Заряд ${Math.round(b.level*100)}%${b.charging?', заряжается':''}`)}catch(x){}p.push(navigator.onLine?'Интернет есть':'Нет интернета');const c=navigator.connection;if(c?.effectiveType)p.push('Сеть '+c.effectiveType);return p.join('. ')}
+
+async function run(k,a){switch(k){
+ case 'call':if(N)return N.call(String(a.target));{const d=digits(a.target);if(!d)return 'В веб-версии нет доступа к контактам — назовите номер';return openUrl('tel:'+d,'Набираю '+d)}
+ case 'sms':if(N)return N.sms(String(a.target),String(a.text));{const d=digits(a.target);return openUrl('sms:'+d+'?body='+enc(a.text),'Открыл SMS — нажмите «Отправить»')}
+ case 'open_app':return N?N.openApp(String(a.name)):webApp(String(a.name));
+ case 'flashlight':{const r=N?N.flashlight(!!a.on):await torch(!!a.on);$('[data-a=flashlight]')?.classList.toggle('on',!!a.on);return r}
+ case 'volume_step':return N?N.volumeStep(a.action):'Громкостью управляет только Android-приложение';
+ case 'ringer':return N?N.ringer(a.mode):'Режим звонка меняет только Android-приложение';
+ case 'dnd':return N?N.dnd(!!a.on):'«Не беспокоить» включает только Android-приложение';
+ case 'brightness':return N?(a.level!=null?N.brightness(Math.round(a.level)):N.brightnessStep(a.step||'up')):'Яркость меняет только Android-приложение';
+ case 'youtube':return openUrl('https://www.youtube.com/results?search_query='+enc(a.query),'Ищу на YouTube: '+a.query);
+ case 'whatsapp':{let d=N?N.contactNumber(String(a.target)):digits(a.target);if(!d)return N?'Не нашёл номер контакта «'+a.target+'»':'В веб-версии назовите номер';
+  d=d.replace(/\D/g,'');if(d.startsWith('00'))d=d.slice(2);else if(d.length===9&&d[0]==='0')d='374'+d.slice(1);else if(d.length===11&&d[0]==='8')d='7'+d.slice(1);
+  return openUrl('https://wa.me/'+d+'?text='+enc(a.text),'Открываю WhatsApp — нажмите «Отправить»')}
+ case 'volume':if(N){$('#volr').value=a.level;$('#volv').textContent=Math.round(a.level);return N.setVolume(Math.round(a.level))}return 'Громкостью управляет только Android-приложение';
+ case 'alarm':return N?N.setAlarm(+a.hour,+(a.minute||0),String(a.label||'Jarvis')):webAlarm(a);
+ case 'timer':return N?N.setTimer(Math.round(a.seconds),String(a.label||'Jarvis')):webTimer(+a.seconds,a.label);
+ case 'navigate':return openUrl('https://www.google.com/maps/dir/?api=1&destination='+enc(a.destination),'Строю маршрут: '+a.destination);
+ case 'search':return openUrl('https://www.google.com/search?q='+enc(a.query),'Ищу: '+a.query);
+ case 'music':return N?N.playMusic(String(a.query)):openUrl('https://music.youtube.com/search?q='+enc(a.query),'Ищу музыку: '+a.query);
+ case 'media':return N?N.media(a.action):'Плеером управляет Android-приложение';
+ case 'system':return N?N.system(a.action):'Системные действия доступны в Android-приложении';
+ case 'settings':return N?N.openSettings(a.section):'Браузер не может открыть настройки — это умеет Android-приложение';
+ case 'status':return N?N.status():webStatus();
+ case 'photo':if(N)return a.front?N.selfie():N.takePhoto();$('#cam').click();return 'Открываю камеру';
+ case 'generate_image':{const src=(await genImage(a.prompt,a.size||'1024x1024',1))[0];addMsg('ai','',`<img src="${esc(src)}" alt="">`);return 'Изображение готово, сохранено во вкладке «Фото»'}
+ case 'generate_video':{genVideo(a.prompt,a.duration||'5',a.aspect||'9:16').then(u=>{addMsg('ai','Видео готово, '+C.name+'.',`<video src="${esc(u)}" controls playsinline></video>`);say('Видео готово, '+C.name)}).catch(x=>addMsg('ai','Видео: '+x.message));return 'Видео запущено, будет готово через 1–5 минут'}
+ case 'generate_voice':{await genVoice(a.text,C.voiceProvider==='device'?'openai':C.voiceProvider);return 'Аудио готово — во вкладке «Голос»'}
+ case 'note':{const ns=store('jarvis.notes')||[];ns.unshift({t:a.text,d:new Date().toLocaleString('ru-RU')});store('jarvis.notes',ns);return 'Записал: '+a.text}
+ case 'notes':{const ns=store('jarvis.notes')||[];return ns.length?ns.slice(0,10).map((x,i)=>`${i+1}. ${x.t}`).join('\n'):'Заметок пока нет'}
+ default:return 'Неизвестная команда'}}
+
+/* ---------- фото ---------- */
+async function genImage(prompt,size,count){
+ const out=[];
+ if(C.imgProvider==='fal'){need('fal');
+  const r=await api('https://fal.run/'+C.falImg,{headers:FH(),body:JSON.stringify({prompt,num_images:count,image_size:{'1024x1024':'square_hd','1024x1536':'portrait_4_3','1536x1024':'landscape_4_3'}[size]})});
+  r.images.forEach(i=>out.push(i.url));
+ }else{need('openai');
+  const dalle=/dall-e/.test(C.imgModel),b={model:C.imgModel,prompt,n:dalle?1:count,size:dalle?{'1024x1536':'1024x1792','1536x1024':'1792x1024'}[size]||size:size};
+  if(dalle)b.response_format='b64_json';
+  const r=await api('https://api.openai.com/v1/images/generations',{headers:H(),body:JSON.stringify(b)});
+  r.data.forEach(d=>out.push(d.b64_json?'data:image/png;base64,'+d.b64_json:d.url));
+ }
+ const g=store('jarvis.imgs')||[];out.forEach(src=>{addTile('#igal',src,prompt,'img');if(!src.startsWith('data:'))g.unshift({src,prompt})});store('jarvis.imgs',g.slice(0,30));
+ return out;
+}
+function addTile(sel,src,prompt,kind,front=true){const d=document.createElement('div');d.className='tile';
+ d.innerHTML=(kind==='vid'?`<video src="${esc(src)}" controls playsinline loop></video>`:`<img src="${esc(src)}" alt="" loading="lazy">`)+`<p>${esc(prompt)}</p><div class="row"><button data-s>Сохранить</button>${kind==='vid'?'':'<button data-v>В видео</button>'}</div>`;
+ d.querySelector('[data-s]').onclick=()=>saveMedia(src,'jarvis-'+Date.now()+(kind==='vid'?'.mp4':'.png'));
+ const v=d.querySelector('[data-v]');if(v)v.onclick=()=>{vidImage=src;$('#vp').value=prompt;tab('vid');toast('Фото выбрано для оживления')};
+ front?$(sel).prepend(d):$(sel).append(d)}
+async function saveMedia(src,name){try{
+ if(N){if(src.startsWith('http'))return toast(N.download(src,name));
+  const blob=await (await fetch(src)).blob();const b64=await new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result.split(',')[1]);f.readAsDataURL(blob)});return toast(N.saveBase64(b64,blob.type||'application/octet-stream',name))}
+ const a=document.createElement('a');a.href=src;a.download=name;a.target='_blank';a.rel='noopener';document.body.append(a);a.click();a.remove()}catch(x){toast('Не удалось сохранить: '+x.message)}}
+$('#igo').onclick=async()=>{const p=$('#ip').value.trim();if(!p)return toast('Опишите картинку');const b=$('#igo');b.disabled=true;$('#ist').textContent='Рисую… 10–40 секунд';
+ try{await genImage(p,$('#isz').value,+$('#icnt').value);$('#ist').textContent='Готово'}catch(x){$('#ist').textContent=x.message}b.disabled=false};
+
+/* ---------- видео ---------- */
+let vidImage=null;
+$('#vimg').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{vidImage=r.result;toast('Фото загружено')};r.readAsDataURL(f)};
+async function genVideo(prompt,duration,aspect,image=null){need('fal');
+ const body={prompt,duration:String(duration),aspect_ratio:aspect};if(image)body.image_url=image;
+ const q=await api('https://queue.fal.run/'+(image?C.videoI2V:C.videoModel),{headers:FH(),body:JSON.stringify(body)});
+ const j=document.createElement('div');j.className='job';j.innerHTML=`<span>${esc(prompt.slice(0,60))}</span><b>в очереди</b>`;$('#jobs').prepend(j);
+ const t0=Date.now();
+ for(;;){await sleep(5000);let st;try{st=await api(q.status_url,{headers:FH()})}catch(x){continue}
+  j.querySelector('b').textContent=({IN_QUEUE:'в очереди',IN_PROGRESS:'создаётся',COMPLETED:'готово'}[st.status]||st.status)+' · '+fmt((Date.now()-t0)/1000);
+  if(st.status==='COMPLETED')break;if(Date.now()-t0>20*60e3)throw new Error('Сервис не ответил за 20 минут')}
+ const r=await api(q.response_url,{headers:FH()});const url=r.video?.url;if(!url)throw new Error('Сервис не вернул видео');
+ j.remove();addTile('#vgal',url,prompt,'vid');const g=store('jarvis.vids')||[];g.unshift({src:url,prompt});store('jarvis.vids',g.slice(0,20));
+ return url}
+$('#vgo').onclick=async()=>{const p=$('#vp').value.trim();if(!p)return toast('Опишите сцену');const img=vidImage;vidImage=null;$('#vimg').value='';
+ toast('Видео запущено');try{await genVideo(p,$('#vdur').value,$('#var').value,img);toast('Видео готово')}catch(x){toast(x.message);const j=document.createElement('div');j.className='job';j.textContent=x.message;$('#jobs').prepend(j)}};
+
+/* ---------- голос ---------- */
+const OAV=['onyx','alloy','ash','ballad','coral','echo','fable','nova','sage','shimmer','verse'];
+let elv=store('jarvis.elv')||[['pNInz6obpgDQGcFmaJgB','Adam'],['21m00Tcm4TlvDq8ikWAM','Rachel'],['ErXwobaYiN019PkySvjV','Antoni'],['VR6AewLTigWG4xSOukaG','Arnold']];
+function voices(){const p=$('#vprov').value;C.voiceProvider=p;save();$('#eload').hidden=p!=='eleven';
+ $('#vvoice').innerHTML=p==='openai'?OAV.map(v=>`<option>${v}</option>`).join(''):p==='eleven'?elv.map(([id,nm])=>`<option value="${esc(id)}">${esc(nm)}</option>`).join(''):'<option value="">Системный</option>';
+ if(p==='openai')$('#vvoice').value=C.ttsVoice;if(p==='eleven')$('#vvoice').value=C.elevenVoice}
+$('#vprov').onchange=voices;
+$('#vvoice').onchange=()=>{const p=$('#vprov').value;if(p==='openai')C.ttsVoice=$('#vvoice').value;if(p==='eleven')C.elevenVoice=$('#vvoice').value;save()};
+$('#eload').onclick=async()=>{try{need('eleven');const r=await api('https://api.elevenlabs.io/v1/voices',{headers:{'xi-api-key':C.eleven}});elv=r.voices.map(v=>[v.voice_id,v.name]);store('jarvis.elv',elv);voices();toast('Загружено голосов: '+elv.length)}catch(x){toast(x.message)}};
+async function genVoice(text,prov){
+ if(prov==='device'){deviceSay(text);return}
+ const blob=await tts(text,prov,$('#vprov').value===prov?$('#vvoice').value:undefined);const url=URL.createObjectURL(blob);
+ const d=document.createElement('div');d.className='card';d.innerHTML=`<p style="margin:0 0 10px">${esc(text.slice(0,140))}</p><audio controls src="${url}" style="width:100%"></audio><div class="row" style="margin-top:8px"><button class="btn ghost">Сохранить MP3</button></div>`;
+ d.querySelector('button').onclick=()=>saveMedia(url,'jarvis-voice-'+Date.now()+'.mp3');$('#agal').prepend(d);
+ try{await d.querySelector('audio').play()}catch(x){}
+}
+$('#tgo').onclick=async()=>{const t=$('#vt').value.trim();if(!t)return toast('Введите текст');$('#tgo').disabled=true;$('#tst').textContent='Озвучиваю…';
+ try{await genVoice(t,$('#vprov').value);$('#tst').textContent=''}catch(x){$('#tst').textContent=x.message}$('#tgo').disabled=false};
+
+/* ---------- панель телефона ---------- */
+const I=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+const PAD=[
+ ['flashlight','Фонарик',I('<path d="M8 2h8l-1 6H9zM9 8h6v12a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2z"/><path d="M12 12v3"/>'),async b=>run('flashlight',{on:!b.classList.contains('on')})],
+ ['call','Позвонить',I('<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>'),async()=>{const v=await form('Кому позвонить?',[{l:'Имя контакта или номер',p:N?'Мама':'+374…'}]);return v&&run('call',{target:v[0]})}],
+ ['sms','SMS',I('<path d="M4 5h16v11H8l-4 4z"/>'),async()=>{const v=await form('Новое SMS',[{l:'Кому',p:'Имя или номер'},{l:'Текст',area:1}]);return v&&run('sms',{target:v[0],text:v[1]})}],
+ ['app','Приложение',I('<rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/>'),async()=>{const v=await form('Открыть приложение',[{l:'Название',p:'Telegram'}]);return v&&run('open_app',{name:v[0]})}],
+ ['alarm','Будильник',I('<circle cx="12" cy="13" r="7"/><path d="M12 10v3l2 2M5 4 2 7M19 4l3 3"/>'),async()=>{const v=await form('Будильник',[{l:'Время',t:'time',v:'07:00'}]);if(!v)return;const[h,m]=v[0].split(':');return run('alarm',{hour:+h,minute:+m})}],
+ ['timer','Таймер',I('<circle cx="12" cy="13" r="8"/><path d="M12 9v4M10 2h4"/>'),async()=>{const v=await form('Таймер',[{l:'Минут',t:'number',v:'5'}]);return v&&run('timer',{seconds:+v[0]*60})}],
+ ['nav','Маршрут',I('<path d="M12 21s-7-6.5-7-12a7 7 0 0 1 14 0c0 5.5-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/>'),async()=>{const v=await form('Куда едем?',[{l:'Адрес или место'}]);return v&&run('navigate',{destination:v[0]})}],
+ ['music','Музыка',I('<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>'),async()=>{const v=await form('Что включить?',[{l:'Исполнитель или песня'}]);return v&&run('music',{query:v[0]})}],
+ ['play','Пауза / Play',I('<path d="M7 5v14M17 5v14"/>'),()=>run('media',{action:'pause'})],
+ ['next','Следующий',I('<path d="m6 5 9 7-9 7zM18 5v14"/>'),()=>run('media',{action:'next'})],
+ ['camera','Камера',I('<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>'),()=>run('photo',{})],
+ ['status','Батарея',I('<rect x="3" y="7" width="16" height="10" rx="2"/><path d="M22 11v2M6 10v4M9 10v4"/>'),()=>run('status',{})],
+ ['wifi','Wi‑Fi',I('<path d="M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19" r="1"/>'),()=>run('settings',{section:'wifi'})],
+ ['bt','Bluetooth',I('<path d="m7 7 10 10-5 4V3l5 4L7 17"/>'),()=>run('settings',{section:'bluetooth'})],
+ ['home','Домой',I('<path d="M3 11 12 4l9 7v9h-6v-6H9v6H3z"/>'),()=>run('system',{action:'home'})],
+ ['back','Назад',I('<path d="M10 6 4 12l6 6M4 12h16"/>'),()=>run('system',{action:'back'})],
+ ['notif','Уведомления',I('<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/>'),()=>run('system',{action:'notifications'})],
+ ['shot','Скриншот',I('<path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4"/>'),()=>run('system',{action:'screenshot'})],
+ ['lock','Блокировка',I('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'),()=>run('system',{action:'lock'})],
+ ['set','Настройки',I('<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>'),()=>run('settings',{section:'all'})]
+];
+const WEBOK=new Set(['flashlight','call','sms','app','alarm','timer','nav','music','camera','status']);
+$('#pad').innerHTML=PAD.map(([k,l,i])=>`<button data-a="${k==='flashlight'?'flashlight':k}">${i}<span>${l}</span>${!N&&!WEBOK.has(k)?'<span class="only">в Android</span>':''}</button>`).join('');
+$$('#pad button').forEach((b,i)=>b.onclick=async()=>{try{const r=await PAD[i][3](b);if(r)toast(r)}catch(x){toast(x.message)}});
+$('#volr').oninput=e=>$('#volv').textContent=e.target.value;
+$('#volr').onchange=async e=>toast(await run('volume',{level:+e.target.value}));
+function renderNotes(){const ns=store('jarvis.notes')||[];if(ns.length)$('#notes').innerHTML=ns.slice(0,20).map((x,i)=>`<div class="job"><span style="color:var(--ink)">${esc(x.t)}</span><span><small>${esc(x.d)}</small> <button data-del="${i}" style="color:var(--red)">×</button></span></div>`).join('');
+ $$('[data-del]').forEach(b=>b.onclick=()=>{const a=store('jarvis.notes')||[];a.splice(+b.dataset.del,1);store('jarvis.notes',a);$('#notes').textContent='Заметок нет';renderNotes()})}
+$('#cam').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{addMsg('me','',`<img src="${r.result}" alt="">`);vidImage=r.result;toast('Фото готово — можно оживить его во вкладке «Видео»')};r.readAsDataURL(f)};
+
+/* ---------- настройки ---------- */
+function fillCfg(){$$('[data-k]').forEach(i=>{i.value=C[i.dataset.k]??''})}
+$$('[data-k]').forEach(i=>i.onchange=()=>{C[i.dataset.k]=i.value.trim();save();toast('Сохранено');if(i.dataset.k==='imgProvider')imgHint()});
+$('#reset').onclick=()=>{const keep={openai:C.openai,fal:C.fal,eleven:C.eleven,name:C.name};C={...DEF,...keep};save();fillCfg();toast('Модели сброшены')};
+$('#clr').onclick=()=>{hist=[];store('jarvis.hist',[]);log.innerHTML='';greet();toast('История очищена')};
+if(N){$('#andCfg').hidden=false;$('#acc').onclick=()=>toast(N.openSettings('accessibility'));$('#perm').onclick=()=>toast(N.requestPerms());$('#asst').onclick=()=>toast(N.openSettings('assistant'))}
+function imgHint(){$('#imgP').textContent=C.imgProvider==='fal'?'Через fal.ai (FLUX). Сменить можно в настройках.':'Через OpenAI. Можно переключить на fal.ai (FLUX) в настройках.'}
+$('#phP').textContent=N?'Android-приложение: доступны все кнопки. Для «Домой», «Скриншот» и «Блокировка» включите Jarvis в специальных возможностях (Настройки).':'Веб-версия: часть кнопок работает только в Android-приложении — браузер не пускает к системе.';
+
+/* ---------- старт ---------- */
+const CHIPS=['Что ты умеешь?','Включи фонарик','Какой заряд батареи?','Поставь будильник на 7:30','Нарисуй кота-астронавта в неоновом городе','Сними видео: волны разбиваются о скалы на закате','Озвучь: Добрый вечер, сэр','Открой Telegram','Таймер на 10 минут'];
+$('#chips').innerHTML=CHIPS.map(c=>`<button>${esc(c)}</button>`).join('');
+$$('#chips button').forEach(b=>b.onclick=()=>handle(b.textContent));
+$('#bar').onsubmit=ev=>{ev.preventDefault();handle($('#q').value);$('#q').value=''};
+$('#mic').onclick=listen;
+$('#orb').onclick=()=>orb==='speak'?stopAudio():listen();
+function greet(){const h=new Date().getHours();addMsg('ai',`${h<5?'Доброй ночи':h<12?'Доброе утро':h<18?'Добрый день':'Добрый вечер'}, ${C.name}. Системы в норме.${C.openai?' Слушаю вас.':' Добавьте ключи в настройках (шестерёнка вверху), чтобы включить разговор и генерацию. Простые команды работают уже сейчас.'}`)}
+for(const m of hist.slice(-8))if((m.role==='user'||m.role==='assistant')&&m.content)addMsg(m.role==='user'?'me':'ai',m.content);
+greet();
+(store('jarvis.imgs')||[]).forEach(x=>addTile('#igal',x.src,x.prompt,'img',false));
+(store('jarvis.vids')||[]).forEach(x=>addTile('#vgal',x.src,x.prompt,'vid',false));
+renderCmds();$('#vprov').value=C.voiceProvider;voices();fillCfg();imgHint();setOrb('idle');
+if(!N&&'serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+if(N&&N.ready)N.ready();
+}
+</script>
+</body>
+</html>
