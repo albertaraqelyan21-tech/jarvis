@@ -74,8 +74,11 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back emulated -camera-front emulated
           script: bash .github/emulator-test.sh
-      - uses: actions/upload-artifact@v4
+      - name: Сохранить результаты теста в ветку test-results
         if: always()
-        with:
-          name: emulator-test
-          path: out/
+        run: |
+          cd out
+          git init -q -b test-results
+          git config user.name "Jarvis CI"; git config user.email "ci@users.noreply.github.com"
+          git add -A && git commit -qm "Результаты теста ${{ github.run_number }}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" test-results
