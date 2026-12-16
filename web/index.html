@@ -160,6 +160,8 @@ h2{font-size:26px;margin:8px 0 2px}
 .pad button.on{border-color:var(--cy);background:#0e2433}
 .vol{display:flex;gap:12px;align-items:center;margin-top:12px}
 .vol input{padding:0;accent-color:var(--cy)}
+.kr{display:flex;gap:8px}.kr input{flex:1}.kr .btn{flex:none;padding:0 14px}
+#v-cfg a{color:var(--cy)}
 .only{font-size:12px;color:var(--dim)}
 </style>
 <section class="view" id="v-phone">
@@ -175,14 +177,19 @@ h2{font-size:26px;margin:8px 0 2px}
   <h2>Настройки</h2>
   <p class="hint">Ключи хранятся только на этом устройстве и отправляются напрямую в сервисы.</p>
   <div class="card">
-    <label for="k-openai">Ключ OpenAI — разговор, фото, голос</label><input id="k-openai" data-k="openai" type="password" placeholder="sk-…">
-    <label for="k-fal">Ключ fal.ai — видео и фото FLUX</label><input id="k-fal" data-k="fal" type="password" placeholder="ключ из fal.ai/dashboard/keys">
-    <label for="k-eleven">Ключ ElevenLabs — реалистичный голос</label><input id="k-eleven" data-k="eleven" type="password" placeholder="необязательно">
-    <p class="hint">Где взять: platform.openai.com/api-keys · fal.ai/dashboard/keys · elevenlabs.io/app/settings/api-keys</p>
+    <label for="k-openai">Ключ OpenAI — разговор, фото, голос Jarvis</label><div class="kr"><input id="k-openai" data-k="openai" type="password" placeholder="sk-…"><button class="btn ghost" data-paste="k-openai">Вставить</button></div>
+    <p class="hint"><a href="https://platform.openai.com/api-keys">Получить ключ OpenAI →</a></p>
+    <label for="k-fal">Ключ fal.ai — видео и фото FLUX</label><div class="kr"><input id="k-fal" data-k="fal" type="password" placeholder="необязательно — нужен для видео"><button class="btn ghost" data-paste="k-fal">Вставить</button></div>
+    <p class="hint"><a href="https://fal.ai/dashboard/keys">Получить ключ fal.ai →</a></p>
+    <label for="k-eleven">Ключ ElevenLabs — ещё более живой голос</label><div class="kr"><input id="k-eleven" data-k="eleven" type="password" placeholder="необязательно"><button class="btn ghost" data-paste="k-eleven">Вставить</button></div>
+    <p class="hint"><a href="https://elevenlabs.io/app/settings/api-keys">Получить ключ ElevenLabs →</a></p>
+    <div class="row" style="margin-top:14px"><button class="btn" id="chk">Проверить ключи</button><span class="hint" id="chkr"></span></div>
   </div>
   <div class="card">
     <label for="c-name">Как Jarvis к вам обращается</label><input id="c-name" data-k="name">
-    <label for="c-rv">Голос ответов Jarvis</label><select id="c-rv" data-k="replyVoice"><option value="openai">OpenAI (onyx)</option><option value="eleven">ElevenLabs</option><option value="device">Голос телефона (бесплатно)</option><option value="off">Без голоса</option></select>
+    <label for="c-rv">Голос ответов Jarvis</label><select id="c-rv" data-k="replyVoice"><option value="openai">Jarvis — OpenAI (рекомендую)</option><option value="eleven">Jarvis — ElevenLabs</option><option value="device">Голос телефона (бесплатно)</option><option value="off">Без голоса</option></select>
+    <label for="c-fx">Эффект «ИИ-голограмма» на голосе</label><select id="c-fx" data-k="fx"><option value="on">Включён — как в кино</option><option value="off">Выключен — чистый голос</option></select>
+    <div class="row" style="margin-top:14px"><button class="btn ghost" id="vtest">Прослушать голос Jarvis</button></div>
     <label for="c-lang">Язык распознавания</label><select id="c-lang" data-k="lang"><option value="ru-RU">Русский</option><option value="hy-AM">Հայերեն</option><option value="en-US">English</option><option value="uk-UA">Українська</option></select>
     <label for="c-ip">Фото через</label><select id="c-ip" data-k="imgProvider"><option value="openai">OpenAI</option><option value="fal">fal.ai (FLUX)</option></select>
   </div>
@@ -236,12 +243,12 @@ const enc=encodeURIComponent,sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 /* ---------- настройки ---------- */
-const DEF={openai:'',fal:'',eleven:'',name:'сэр',replyVoice:'openai',lang:'ru-RU',imgProvider:'openai',
+const DEF={fx:'on',openai:'',fal:'',eleven:'',name:'сэр',replyVoice:'openai',lang:'ru-RU',imgProvider:'openai',
  chatModel:'gpt-4.1-mini',imgModel:'gpt-image-1',falImg:'fal-ai/flux/dev',
  videoModel:'fal-ai/kling-video/v2.1/standard/text-to-video',videoI2V:'fal-ai/kling-video/v2.1/standard/image-to-video',
  voiceProvider:'openai',ttsModel:'gpt-4o-mini-tts',ttsVoice:'onyx',elevenVoice:'pNInz6obpgDQGcFmaJgB',elevenModel:'eleven_multilingual_v2'};
 const store=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}};
-let C={...DEF,...(store('jarvis.cfg')||{})};
+let C={...DEF,...(store('jarvis.cfg')||{})};if(!C.name)C.name='сэр';
 const save=()=>store('jarvis.cfg',C);
 const need=k=>{if(!C[k]){tab('cfg');throw new Error({openai:'Нужен ключ OpenAI',fal:'Нужен ключ fal.ai',eleven:'Нужен ключ ElevenLabs'}[k]+' — добавьте его в настройках.')}};
 const H=()=>({'Authorization':'Bearer '+C.openai,'Content-Type':'application/json'});
@@ -316,21 +323,43 @@ function heard(t){$('#q').value='';handle(t)}
 /* ---------- голос: говорить ---------- */
 let audio;
 function stopAudio(){try{audio&&audio.pause();speechSynthesis?.cancel();N&&N.stopSpeak&&N.stopSpeak()}catch(e){}if(orb==='speak')setOrb('idle')}
-async function tts(text,prov,voice){
- if(prov==='eleven'){need('eleven');return api('https://api.elevenlabs.io/v1/text-to-speech/'+enc(voice||C.elevenVoice)+'?output_format=mp3_44100_128',{headers:{'xi-api-key':C.eleven,'Content-Type':'application/json',Accept:'audio/mpeg'},body:JSON.stringify({text,model_id:C.elevenModel})},true)}
+const JV='Voice: an original refined male AI butler voice — calm, low-to-mid pitch, smooth and warm, never robotic. Accent: when speaking Russian, flawless Russian with a faint, elegant British manner; in English, crisp received pronunciation. Tone: unflappable, courteous, quietly confident, with dry understated wit. Pacing: measured and precise, slight pauses before key information, no rushing. Emotion: composed; a hint of amusement on witty lines, never excited. Delivery: perfect diction, clean consonants, soft endings of sentences.';
+async function tts(text,prov,voice,jarvis=false){
+ if(prov==='eleven'){need('eleven');const vs=jarvis?{stability:0.75,similarity_boost:0.8,style:0.15,use_speaker_boost:true}:undefined;return api('https://api.elevenlabs.io/v1/text-to-speech/'+enc(voice||C.elevenVoice)+'?output_format=mp3_44100_128',{headers:{'xi-api-key':C.eleven,'Content-Type':'application/json',Accept:'audio/mpeg'},body:JSON.stringify({text,model_id:C.elevenModel,voice_settings:vs})},true)}
  need('openai');const b={model:C.ttsModel,voice:voice||C.ttsVoice,input:text};
- if(/gpt-4o/.test(C.ttsModel))b.instructions='Спокойный, уверенный голос британского ИИ-дворецкого, слегка ироничный.';
+ if(/gpt-4o/.test(C.ttsModel))b.instructions=jarvis?JV:'Natural, clear, expressive narration.';
  return api('https://api.openai.com/v1/audio/speech',{headers:H(),body:JSON.stringify(b)},true)
 }
 function deviceSay(t){if(N&&N.speak){N.speak(t,C.lang);return}
  if(!window.speechSynthesis){setOrb('idle');return}const u=new SpeechSynthesisUtterance(t);u.lang=C.lang;u.rate=1.05;u.onend=()=>{if(orb==='speak')setOrb('idle')};speechSynthesis.speak(u)}
+let actx;
+async function playFx(blob){
+ const done=()=>{if(orb==='speak')setOrb('idle')};
+ if(C.fx==='off'){audio=new Audio(URL.createObjectURL(blob));audio.onended=done;await audio.play();return}
+ try{
+  actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')await actx.resume();
+  const buf=await actx.decodeAudioData(await blob.arrayBuffer()),a=actx,o=a.destination;
+  const src=a.createBufferSource();src.buffer=buf;
+  const f=(type,freq,gain,q)=>{const n=a.createBiquadFilter();n.type=type;n.frequency.value=freq;if(gain!=null)n.gain.value=gain;if(q)n.Q.value=q;return n};
+  const hp=f('highpass',120),warm=f('lowshelf',220,2),pres=f('peaking',3000,3.5,0.9),air=f('highshelf',9000,2.5);
+  const comp=a.createDynamicsCompressor();comp.threshold.value=-22;comp.ratio.value=3;comp.attack.value=0.005;comp.release.value=0.15;
+  const g=v=>{const n=a.createGain();n.gain.value=v;return n};
+  src.connect(hp);hp.connect(warm);warm.connect(pres);pres.connect(air);air.connect(comp);
+  const dry=g(0.92);comp.connect(dry);dry.connect(o);
+  // лёгкий «металлический» отзвук голограммы
+  const d1=a.createDelay();d1.delayTime.value=0.016;const fb=g(0.22),w1=g(0.16);comp.connect(d1);d1.connect(fb);fb.connect(d1);d1.connect(w1);w1.connect(o);
+  // слабое эхо помещения
+  const d2=a.createDelay();d2.delayTime.value=0.09;const fb2=g(0.18),w2=g(0.07);comp.connect(d2);d2.connect(fb2);fb2.connect(d2);d2.connect(w2);w2.connect(o);
+  src.onended=done;audio={pause(){try{src.stop()}catch(e){}}};src.start();
+ }catch(e){audio=new Audio(URL.createObjectURL(blob));audio.onended=done;await audio.play()}
+}
 async function say(text){
  text=String(text||'').replace(/[*_#`>]/g,'').replace(/https?:\S+/g,'').trim();
  if(!text||C.replyVoice==='off'){setOrb('idle');return}
  setOrb('speak');
  const prov=C.replyVoice;
  if(prov==='device'||!C[prov==='eleven'?'eleven':'openai']){deviceSay(text);return}
- try{const blob=await tts(text.slice(0,1500),prov);audio=new Audio(URL.createObjectURL(blob));audio.onended=()=>{if(orb==='speak')setOrb('idle')};await audio.play()}
+ try{await playFx(await tts(text.slice(0,1500),prov,undefined,true))}
  catch(e){deviceSay(text)}
 }
 
@@ -648,7 +677,16 @@ $('#cam').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileRe
 
 /* ---------- настройки ---------- */
 function fillCfg(){$$('[data-k]').forEach(i=>{i.value=C[i.dataset.k]??''})}
-$$('[data-k]').forEach(i=>i.onchange=()=>{C[i.dataset.k]=i.value.trim();save();toast('Сохранено');if(i.dataset.k==='imgProvider')imgHint()});
+$$('[data-k]').forEach(i=>i.onchange=()=>{C[i.dataset.k]=i.value.trim()||(i.dataset.k==='name'?'сэр':'');i.value=C[i.dataset.k];save();toast('Сохранено');if(i.dataset.k==='imgProvider')imgHint()});
+$$('[data-paste]').forEach(b=>b.onclick=async()=>{let t='';try{t=N&&N.paste?N.paste():await navigator.clipboard.readText()}catch(x){}
+ t=(t||'').trim();if(!t)return toast('Буфер обмена пуст — сначала скопируйте ключ');const i=$('#'+b.dataset.paste);i.value=t;i.onchange();});
+$('#chk').onclick=async()=>{const r=[];$('#chkr').textContent='Проверяю…';
+ const t=async(name,k,url,h)=>{if(!C[k]){r.push(name+': нет ключа');return}try{await api(url,{headers:h});r.push(name+': работает ✓')}catch(x){r.push(name+': '+x.message)}};
+ await t('OpenAI','openai','https://api.openai.com/v1/models',{'Authorization':'Bearer '+C.openai});
+ await t('ElevenLabs','eleven','https://api.elevenlabs.io/v1/user',{'xi-api-key':C.eleven});
+ r.push(C.fal?'fal.ai: ключ сохранён, проверится при первом видео':'fal.ai: нет ключа (нужен только для видео)');
+ $('#chkr').textContent='';addMsg('sys',r.join('\n'));toast(r[0]);tab('chat')};
+$('#vtest').onclick=()=>{tab('chat');const m=`Добрый вечер, ${C.name}. Все системы работают в штатном режиме. Чем могу быть полезен?`;addMsg('ai',m);say(m)};
 $('#reset').onclick=()=>{const keep={openai:C.openai,fal:C.fal,eleven:C.eleven,name:C.name};C={...DEF,...keep};save();fillCfg();toast('Модели сброшены')};
 $('#clr').onclick=()=>{hist=[];store('jarvis.hist',[]);log.innerHTML='';greet();toast('История очищена')};
 if(N){$('#andCfg').hidden=false;$('#acc').onclick=()=>toast(N.openSettings('accessibility'));$('#perm').onclick=()=>toast(N.requestPerms());$('#asst').onclick=()=>toast(N.openSettings('assistant'))}

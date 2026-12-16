@@ -416,9 +416,23 @@ class JarvisBridge(private val act: MainActivity) {
     @JavascriptInterface
     fun speak(text: String, lang: String) {
         if (!ttsReady) { act.js("jarvisNative.onTtsDone()"); return }
-        tts?.language = Locale.forLanguageTag(lang)
+        val loc = Locale.forLanguageTag(lang)
+        tts?.language = loc
+        // Лучший голос телефона для этого языка (без интернета, если есть) и спокойная «дворецкая» подача
+        runCatching {
+            tts?.voices?.filter { it.locale.language == loc.language && !it.isNetworkConnectionRequired }
+                ?.maxByOrNull { it.quality }?.let { tts?.voice = it }
+        }
+        tts?.setPitch(0.85f)
+        tts?.setSpeechRate(0.95f)
         tts?.speak(text, TextToSpeech.QUEUE_FLUSH, null, "jarvis")
     }
+
+    @JavascriptInterface
+    fun paste(): String = try {
+        val cm = ctx.getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+        cm.primaryClip?.getItemAt(0)?.coerceToText(ctx)?.toString() ?: ""
+    } catch (e: Exception) { "" }
 
     @JavascriptInterface
     fun stopSpeak() { tts?.stop() }

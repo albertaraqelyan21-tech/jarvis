@@ -33,6 +33,7 @@ cmd "Селфи" 6; shot 13-selfie
 cmd "Пауза"; cmd "Следующая песня"
 cmd "Что ты умеешь?" 4; shot 14-help
 cmd "расскажи анекдот" 4
+adb shell input keyevent KEYCODE_BACK; adb shell am start -n $PKG/.MainActivity; sleep 2
 adb shell am start -n $PKG/.MainActivity; sleep 3; shot 15-final
 adb shell dumpsys activity activities | grep -iE "mResumedActivity|topResumed" > out/activities.txt || true
 adb logcat -d > out/logcat.txt
