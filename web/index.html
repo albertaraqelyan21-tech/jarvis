@@ -200,7 +200,7 @@ h2{font-size:26px;margin:8px 0 2px}
   </details>
   <div class="card" id="andCfg" hidden>
     <h2 style="font-size:20px">Доступ к системе Android</h2>
-    <p class="hint">Чтобы Jarvis мог нажимать «Домой», «Назад», делать скриншоты и блокировать экран, включите его в специальных возможностях.</p>
+    <p class="hint">Чтобы Jarvis мог нажимать «Домой», «Назад», делать скриншоты и блокировать экран, включите его в специальных возможностях. Если переключатель серый (Android 13+): Настройки телефона → Приложения → Jarvis → ⋮ вверху справа → «Разрешить ограниченные настройки», затем снова включите.</p>
     <div class="row"><button class="btn" id="acc">Включить управление системой</button><button class="btn ghost" id="perm">Выдать разрешения</button><button class="btn ghost" id="asst">Сделать ассистентом по умолчанию</button></div>
   </div>
   <div class="card"><div class="row"><button class="btn ghost" id="clr">Очистить историю разговора</button></div></div>
@@ -256,7 +256,8 @@ window.jarvisNative={
  onSpeechEnd(){if(orb==='listen')setOrb('idle')},
  onSpeechError(e){setOrb('idle');toast('Не расслышал'+(e?': '+e:''))},
  onTtsDone(){if(orb==='speak')setOrb('idle')},
- trigger(c){if(c==='listen'){tab('chat');listen()}}
+ trigger(c){if(c==='listen'){tab('chat');listen()}},
+ test(t){tab('chat');busy=false;handle(t)}
 };
 async function api(url,o={},bin=false){
  o.method=o.method||(o.body?'POST':'GET');
@@ -286,7 +287,7 @@ function setOrb(s){orb=s;$('#orb').className=s;$('#mic').classList.toggle('on',s
  $('#orbt').textContent={idle:'Нажмите и говорите',listen:'Слушаю…',think:'Думаю…',speak:'Говорю… (нажмите, чтобы прервать)'}[s];
  $('#st').textContent={idle:N?'Android · полный доступ':'Веб-версия',listen:'Микрофон включён',think:'Обработка',speak:'Ответ'}[s]}
 const log=$('#log');
-function addMsg(who,text,html=''){const d=document.createElement('div');d.className='m '+who;d.textContent=text;if(html)d.insertAdjacentHTML('beforeend',html);log.append(d);log.scrollTop=log.scrollHeight;return d}
+function addMsg(who,text,html=''){try{console.log('JARVIS '+who+': '+text)}catch(x){}const d=document.createElement('div');d.className='m '+who;d.textContent=text;if(html)d.insertAdjacentHTML('beforeend',html);log.append(d);log.scrollTop=log.scrollHeight;return d}
 function linkMsg(text,url){addMsg('sys',text+' ',`<a href="${esc(url)}" target="_blank" rel="noopener">Открыть</a>`)}
 
 function form(title,fields){return new Promise(ok=>{const d=$('#dlg');$('#dt').textContent=title;

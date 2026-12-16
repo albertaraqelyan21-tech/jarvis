@@ -301,7 +301,7 @@ class JarvisBridge(private val act: MainActivity) {
         val svc = JarvisAccessibilityService.instance
             ?: run {
                 openSettings("accessibility")
-                return "Включите «Jarvis — управление системой» в специальных возможностях и повторите"
+                return "Включите «Jarvis — управление системой» в специальных возможностях и повторите. Если переключатель серый: Настройки → Приложения → Jarvis → ⋮ → «Разрешить ограниченные настройки»"
             }
         val a = when (action) {
             "home" -> AccessibilityService.GLOBAL_ACTION_HOME
@@ -362,9 +362,7 @@ class JarvisBridge(private val act: MainActivity) {
             act.permLauncher.launch(arrayOf(Manifest.permission.RECORD_AUDIO))
             act.js("jarvisNative.onSpeechError('нужен доступ к микрофону')"); return@runOnUiThread
         }
-        if (!SpeechRecognizer.isRecognitionAvailable(ctx)) {
-            act.js("jarvisNative.onSpeechError('на телефоне нет сервиса распознавания речи (установите приложение Google)')"); return@runOnUiThread
-        }
+        if (!SpeechRecognizer.isRecognitionAvailable(ctx)) { dialogListen(lang); return@runOnUiThread }
         recognizer?.destroy()
         recognizer = SpeechRecognizer.createSpeechRecognizer(ctx).apply {
             setRecognitionListener(object : RecognitionListener {
@@ -380,6 +378,10 @@ class JarvisBridge(private val act: MainActivity) {
                         SpeechRecognizer.ERROR_NO_MATCH, SpeechRecognizer.ERROR_SPEECH_TIMEOUT -> ""
                         SpeechRecognizer.ERROR_NETWORK, SpeechRecognizer.ERROR_NETWORK_TIMEOUT -> "нет интернета"
                         SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS -> "нет доступа к микрофону"
+                        // Сервис занят или недоступен — пробуем системное окно распознавания
+                        SpeechRecognizer.ERROR_CLIENT, SpeechRecognizer.ERROR_RECOGNIZER_BUSY, SpeechRecognizer.ERROR_SERVER,
+                        SpeechRecognizer.ERROR_LANGUAGE_NOT_SUPPORTED, SpeechRecognizer.ERROR_LANGUAGE_UNAVAILABLE,
+                        SpeechRecognizer.ERROR_SERVER_DISCONNECTED -> { dialogListen(lang); return }
                         else -> "код $error"
                     }
                     act.js("jarvisNative.onSpeechError(${q(m)})")
@@ -395,6 +397,16 @@ class JarvisBridge(private val act: MainActivity) {
                 .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
                 .putExtra(RecognizerIntent.EXTRA_LANGUAGE, lang)
                 .putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true))
+        }
+    }
+
+    private fun dialogListen(lang: String) {
+        val i = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+            .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+            .putExtra(RecognizerIntent.EXTRA_LANGUAGE, lang)
+            .putExtra(RecognizerIntent.EXTRA_PROMPT, "Слушаю…")
+        try { act.speechLauncher.launch(i) } catch (e: Exception) {
+            act.js("jarvisNative.onSpeechError('на телефоне нет распознавания речи — установите или обновите приложение Google')")
         }
     }
 
