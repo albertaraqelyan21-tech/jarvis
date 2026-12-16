@@ -563,6 +563,8 @@ class JarvisBridge(private val act: MainActivity) {
                 conn.connectTimeout = 30_000
                 conn.readTimeout = 180_000
                 req.optJSONObject("headers")?.let { h -> h.keys().forEach { conn.setRequestProperty(it, h.getString(it)) } }
+                if (conn.getRequestProperty("User-Agent") == null)
+                    conn.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android ${Build.VERSION.RELEASE}) JarvisApp/1.0")
                 if (!req.isNull("body")) {
                     conn.doOutput = true
                     conn.outputStream.use { it.write(req.getString("body").toByteArray()) }

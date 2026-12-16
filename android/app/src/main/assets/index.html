@@ -680,8 +680,8 @@ async function briefing(){const h=new Date().getHours(),p=[`${h<5?'Доброй 
 
 /* ---------- фото ---------- */
 const blobURL=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)});
-async function freeImg(prompt,w,h,seed){const sc=Math.min(1,1024/Math.max(w,h)),url=`https://image.pollinations.ai/prompt/${enc(prompt)}?width=${Math.round(w*sc)}&height=${Math.round(h*sc)}&nologo=true&model=flux&seed=${seed??Math.floor(Math.random()*1e9)}`;
- let blob;for(let t=0;t<3;t++){try{blob=await api(url,{},true);if(blob.size>2000&&!/json|text|html/.test(blob.type))break}catch(x){}blob=null;await sleep(8000)}
+async function freeImg(prompt,w,h,seed){const sc=Math.min(1,1024/Math.max(w,h)),url=`https://image.pollinations.ai/prompt/${enc(prompt)}?width=${Math.round(w*sc)}&height=${Math.round(h*sc)}&nologo=true&model=flux&referrer=jarvis-android&seed=${seed??Math.floor(Math.random()*1e9)}`;
+ let blob;for(let t=0;t<4;t++){try{blob=await api(url,{},true);if(blob.size>2000&&!/json|text|html/.test(blob.type))break;console.log('free image bad answer: '+blob.type+' '+blob.size+' '+(await blob.text()).slice(0,200))}catch(x){console.log('free image error: '+x.message)}blob=null;await sleep(12000)}
  if(!blob)throw new Error('Бесплатный сервис картинок сейчас перегружен — попробуйте через минуту');return blobURL(blob)}
 async function genImage(prompt,size,count){
  const out=[];
