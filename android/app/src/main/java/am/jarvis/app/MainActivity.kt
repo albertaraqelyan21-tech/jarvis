@@ -144,7 +144,9 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun handleIntent(i: Intent?) {
-        val a = i?.action ?: return
+        if (i == null) return
+        val a = i.action
+        Log.i("Jarvis", "intent action=$a cmd=${i.hasExtra("cmd64")}")
         if (a == Intent.ACTION_ASSIST || a == Intent.ACTION_VOICE_COMMAND) {
             if (pageReady) js("jarvisNative.trigger('listen')") else pendingListen = true
         }
