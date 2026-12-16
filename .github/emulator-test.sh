@@ -36,9 +36,9 @@ adb emu geo fix 44.5126 40.1772
 cmd "Какая погода?" 8; cmd "Погода в Гюмри" 8; cmd "Курс доллара" 6; cmd "Кто такой Никола Тесла" 15
 cmd "Сколько будет 15 процентов от 2400" 3; cmd "Посчитай 125 умножить на 8" 3; cmd "Подбрось монетку" 3; cmd "Брось кубик" 3
 cmd "Где я" 8; cmd "Доброе утро" 12; shot 16-info
-cmd "Нарисуй кота-астронавта в неоновом городе" 70; shot 18-image
-sleep 20; cmd "Сними видео дракон летит над горами на закате" 120; shot 19-video
-cmd "Привет, как тебя зовут?" 30; shot 17-free-ai
+sleep 50; cmd "Нарисуй кота-астронавта в неоновом городе" 150; shot 18-image
+sleep 50; cmd "Сними видео дракон летит над горами на закате" 240; shot 19-video
+sleep 30; cmd "Привет, как тебя зовут?" 80; shot 17-free-ai
 adb shell am start -n $PKG/.MainActivity; sleep 2
 adb shell input keyevent KEYCODE_BACK; adb shell am start -n $PKG/.MainActivity; sleep 2
 adb shell am start -n $PKG/.MainActivity; sleep 3; shot 15-final

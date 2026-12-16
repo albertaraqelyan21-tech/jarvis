@@ -124,7 +124,7 @@ h2{font-size:26px;margin:8px 0 2px}
 <section class="view" id="v-vid">
   <h2>Генерация видео</h2>
   <div class="card" style="padding:12px 16px"><label for="c-vp" style="margin-top:0">Режим</label><select id="c-vp" data-k="videoProvider"><option value="free">Бесплатно — ИИ-кадры + киношное движение камеры</option><option value="fal">fal.ai Kling — настоящая ИИ-анимация (платно)</option></select>
-  <p class="hint">Бесплатный режим рисует 2–4 кадра и монтирует их с плавной камерой и переходами — около минуты. Держите Jarvis открытым, пока идёт монтаж.</p></div>
+  <p class="hint">Бесплатный режим рисует 2–4 кадра и монтирует их с плавной камерой и переходами. Бесплатный сервис даёт 1 кадр в 45 секунд, поэтому ролик готов за 1–3 минуты. Держите Jarvis открытым, пока идёт монтаж.</p></div>
   <div class="card">
     <label for="vp">Сцена</label>
     <textarea id="vp" placeholder="Например: дрон пролетает над заснеженными горами на рассвете, медленно"></textarea>
@@ -442,14 +442,16 @@ async function pickGem(){const r=await api('https://generativelanguage.googleapi
  const ids=(r.data||[]).map(m=>String(m.id).replace(/^models\//,'')),ok=ids.filter(i=>/flash/.test(i)&&!/(image|tts|live|audio|embed|exp|robotics|native|preview-0)/.test(i));
  const pick=ok.find(i=>/flash-latest/.test(i))||ok.filter(i=>!/lite/.test(i)).sort().pop()||ok.sort().pop();if(!pick)throw new Error('Не нашёл бесплатную модель Gemini');C.gemModel=pick;save();return pick}
 async function chat(messages,tools=TOOLS){const b=brain(),B=BR[b],h={'Content-Type':'application/json'};if(B.key)h.Authorization='Bearer '+C[B.key];
- const body=()=>JSON.stringify({model:b==='gemini'?C.gemModel:b==='openai'?C.chatModel:'openai',messages,...(tools?{tools}:{})});
+ if(b==='free'){tools=null;messages=[messages[0],...messages.slice(1).filter(m=>m.role==='user'||(m.role==='assistant'&&!m.tool_calls&&m.content)).slice(-6)]}
+ const body=()=>JSON.stringify({...(b==='free'?{}:{model:b==='gemini'?C.gemModel:C.chatModel}),messages,...(tools?{tools}:{})});
  try{return await api(B.url,{headers:h,body:body()})}catch(e){
   if(b==='gemini'&&/(404|not found|not supported|is not found)/i.test(e.message)){await pickGem();return api(B.url,{headers:h,body:body()})}
   if(b==='gemini'&&/429/.test(e.message))throw new Error('Бесплатный лимит Gemini на эту минуту исчерпан — подождите минуту и повторите.');
   if(b==='free'){console.log('free brain error: '+e.message);
    // запасной ход: без функций и с коротким контекстом
-   try{await sleep(2500);const r=await api(B.url,{headers:h,body:JSON.stringify({model:'openai',messages:[messages[0],...messages.slice(-4).filter(m=>m.role==='user'||(m.role==='assistant'&&!m.tool_calls))]})});return r}catch(e2){console.log('free brain retry error: '+e2.message)}}
-  if(b==='free')throw new Error('Бесплатный ИИ без ключа сейчас не отвечает. Получите бесплатный ключ Gemini (Настройки → «Получить бесплатный ключ Gemini») — это 2 минуты и без карты.');
+   const w=retryAfter(e.message);if(w&&w<=60){for(let k=w+2;k>0;k--){$('#orbt').textContent=`Бесплатный ИИ: очередь ${k} с…`;await sleep(1000)}
+    try{return await api(B.url,{headers:h,body:body()})}catch(e2){console.log('free brain retry error: '+e2.message)}}}
+  if(b==='free')throw new Error('Бесплатный ИИ без ключа сейчас перегружен. Получите бесплатный ключ Gemini (Настройки → «Получить бесплатный ключ Gemini») — это 2 минуты и без карты.');
   throw e}}
 let busy=false;
 async function handle(text){
@@ -636,7 +638,7 @@ async function run(k,a){switch(k){
  case 'status':return N?N.status():webStatus();
  case 'photo':if(N)return a.front?N.selfie():N.takePhoto();$('#cam').click();return 'Открываю камеру';
  case 'generate_image':{const src=(await genImage(a.prompt,a.size||'1024x1024',1))[0];addMsg('ai','',`<img src="${esc(src)}" alt="">`);return 'Изображение готово, сохранено во вкладке «Фото»'}
- case 'generate_video':{tab('chat');genVideo(a.prompt,a.duration||'5',a.aspect||'9:16').then(u=>{addMsg('ai','Видео готово, '+C.name+'.',`<video src="${esc(u)}" controls playsinline></video>`);say('Видео готово, '+C.name)}).catch(x=>addMsg('ai','Видео: '+x.message));return C.videoProvider==='fal'&&C.fal?'Видео запущено, будет готово через 1–5 минут':'Готовлю бесплатное видео из ИИ-кадров, около минуты'}
+ case 'generate_video':{tab('chat');genVideo(a.prompt,a.duration||'5',a.aspect||'9:16').then(u=>{addMsg('ai','Видео готово, '+C.name+'.',`<video src="${esc(u)}" controls playsinline></video>`);say('Видео готово, '+C.name)}).catch(x=>addMsg('ai','Видео: '+x.message));return C.videoProvider==='fal'&&C.fal?'Видео запущено, будет готово через 1–5 минут':'Готовлю бесплатное видео из ИИ-кадров, это 1–3 минуты'}
  case 'generate_voice':{await genVoice(a.text,C.voiceProvider==='device'?'openai':C.voiceProvider);return 'Аудио готово — во вкладке «Голос»'}
  case 'note':{const ns=store('jarvis.notes')||[];ns.unshift({t:a.text,d:new Date().toLocaleString('ru-RU')});store('jarvis.notes',ns);return 'Записал: '+a.text}
  case 'weather':return weather(a.city);
@@ -680,14 +682,17 @@ async function briefing(){const h=new Date().getHours(),p=[`${h<5?'Доброй 
 
 /* ---------- фото ---------- */
 const blobURL=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)});
-async function freeImg(prompt,w,h,seed){const sc=Math.min(1,1024/Math.max(w,h)),url=`https://image.pollinations.ai/prompt/${enc(prompt)}?width=${Math.round(w*sc)}&height=${Math.round(h*sc)}&nologo=true&model=flux&referrer=jarvis-android&seed=${seed??Math.floor(Math.random()*1e9)}`;
- let blob;for(let t=0;t<4;t++){try{blob=await api(url,{},true);if(blob.size>2000&&!/json|text|html/.test(blob.type))break;console.log('free image bad answer: '+blob.type+' '+blob.size+' '+(await blob.text()).slice(0,200))}catch(x){console.log('free image error: '+x.message)}blob=null;await sleep(12000)}
- if(!blob)throw new Error('Бесплатный сервис картинок сейчас перегружен — попробуйте через минуту');return blobURL(blob)}
+const retryAfter=m=>{const r=/Retry after (\d+)\s*s/i.exec(m||'');return r?+r[1]:(/(402|429|503)/.test(m||'')?15:0)};
+async function freeImg(prompt,w,h,seed,onWait=()=>{}){const sc=Math.min(1,1024/Math.max(w,h)),url=`https://image.pollinations.ai/prompt/${enc(prompt)}?width=${Math.round(w*sc)}&height=${Math.round(h*sc)}&nologo=true&model=flux&referrer=jarvis-android&seed=${seed??Math.floor(Math.random()*1e9)}`;
+ let blob;const t0=Date.now();
+ while(Date.now()-t0<300000){let wait=20;try{blob=await api(url,{},true);if(blob.size>2000&&!/json|text|html/.test(blob.type))break;const tx=await blob.text();console.log('free image bad answer: '+tx.slice(0,160));wait=retryAfter(tx)||20}catch(x){console.log('free image error: '+x.message);wait=retryAfter(x.message)||20}
+  blob=null;for(let k=wait+2;k>0;k--){onWait(`бесплатная очередь: ${k} с`);await sleep(1000)}}
+ if(!blob)throw new Error('Бесплатный сервис картинок сейчас перегружен — попробуйте через несколько минут');onWait('');return blobURL(blob)}
 async function genImage(prompt,size,count){
  const out=[];
  if(C.imgProvider==='free'||(C.imgProvider==='openai'&&!C.openai)||(C.imgProvider==='fal'&&!C.fal)){
   const [w,h]=size.split('x').map(Number);
-  for(let i=0;i<count;i++){if(i){$('#ist').textContent=`Картинка ${i+1} из ${count}… (бесплатный сервис: 1 картинка в 15 секунд)`;await sleep(15000)}out.push(await freeImg(prompt,w,h))}
+  for(let i=0;i<count;i++){const st=t=>$('#ist').textContent=`Картинка ${i+1} из ${count}`+(t?' — '+t:'…');st('');if(i)for(let k=46;k>0;k--){st(`бесплатный сервис: 1 картинка в 45 с, ждём ${k} с`);await sleep(1000)}out.push(await freeImg(prompt,w,h,undefined,st))}
  }else if(C.imgProvider==='fal'){need('fal');
   const r=await api('https://fal.run/'+C.falImg,{headers:FH(),body:JSON.stringify({prompt,num_images:count,image_size:{'1024x1024':'square_hd','1024x1536':'portrait_4_3','1536x1024':'landscape_4_3'}[size]})});
   r.images.forEach(i=>out.push(i.url));
@@ -735,7 +740,7 @@ async function freeVideo(prompt,duration,aspect,image){
   const arr=JSON.parse((r.choices[0].message.content||'').replace(/^[^\[]*/,'').replace(/[^\]]*$/,''));if(Array.isArray(arr)&&arr.length>=n)shots=arr.slice(0,n).map(s=>s+', cinematic film still, highly detailed')}catch(x){}}
  const j=document.createElement('div');j.className='job';j.innerHTML=`<span>${esc(prompt.slice(0,60))}</span><b>готовлю кадры</b>`;$('#jobs').prepend(j);const job=t=>j.querySelector('b').textContent=t;
  try{const seed=Math.floor(Math.random()*1e9),imgs=[];if(image)imgs.push(await loadImg(image));
-  for(let i=imgs.length;i<n;i++){job(`кадр ${i+1} из ${n}`);if(i>(image?1:0)||(i&&!image))await sleep(15000);imgs.push(await loadImg(await freeImg(shots[i],W,H,seed+i)))}
+  for(let i=imgs.length;i<n;i++){const st=t=>job(`кадр ${i+1} из ${n}`+(t?' · '+t:''));st('');if(i>(image?1:0))for(let k=46;k>0;k--){st(`ждём ${k} с`);await sleep(1000)}imgs.push(await loadImg(await freeImg(shots[i],W,H,seed+i,st)))}
   const url=await kenBurns(imgs,W,H,+duration,job);j.remove();addTile('#vgal',url,prompt,'vid');return url}catch(x){j.remove();throw x}}
 async function genVideo(prompt,duration,aspect,image=null){if(C.videoProvider!=='fal'||!C.fal)return freeVideo(prompt,duration,aspect,image);need('fal');
  const body={prompt,duration:String(duration),aspect_ratio:aspect};if(image)body.image_url=image;
