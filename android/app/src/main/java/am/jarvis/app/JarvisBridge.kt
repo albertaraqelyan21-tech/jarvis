@@ -33,7 +33,12 @@ import android.util.Base64
 import android.view.KeyEvent
 import android.webkit.JavascriptInterface
 import androidx.core.content.ContextCompat
+import org.json.JSONArray
 import org.json.JSONObject
+import android.location.Geocoder
+import android.location.Location
+import android.location.LocationManager
+import java.util.concurrent.ConcurrentHashMap
 import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
@@ -55,10 +60,123 @@ class JarvisBridge(private val act: MainActivity) {
         tts = TextToSpeech(ctx) { status -> ttsReady = status == TextToSpeech.SUCCESS }
         tts?.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
             override fun onStart(id: String?) {}
-            override fun onDone(id: String?) = act.js("jarvisNative.onTtsDone()")
+            override fun onDone(id: String?) = finish(id, true)
             @Deprecated("Deprecated in Java")
-            override fun onError(id: String?) = act.js("jarvisNative.onTtsDone()")
+            override fun onError(id: String?) = finish(id, false)
         })
+    }
+
+    private val synthCb = ConcurrentHashMap<String, Int>()
+
+    /** Завершение синтеза: для файла отдаём WAV в JS (там на него накладывается эффект голограммы). */
+    private fun finish(id: String?, ok: Boolean) {
+        val cb = id?.let { synthCb.remove(it) }
+        if (cb == null) { act.js("jarvisNative.onTtsDone()"); return }
+        val f = File(ctx.cacheDir, "$id.wav")
+        val b64 = if (ok && f.exists()) Base64.encodeToString(f.readBytes(), Base64.NO_WRAP) else ""
+        f.delete()
+        act.js("jarvisNative.onSynth($cb, ${q(b64)})")
+    }
+
+    private fun configure(lang: String, voiceName: String, pitch: Float, rate: Float) {
+        val t = tts ?: return
+        val loc = Locale.forLanguageTag(lang)
+        t.language = loc
+        runCatching {
+            val vs = t.voices?.filter { it.locale.language == loc.language } ?: emptyList()
+            (vs.firstOrNull { it.name == voiceName }
+                ?: vs.filter { !it.isNetworkConnectionRequired }.maxByOrNull { it.quality }
+                ?: vs.maxByOrNull { it.quality })?.let { t.voice = it }
+        }
+        t.setPitch(pitch)
+        t.setSpeechRate(rate)
+    }
+
+    @JavascriptInterface
+    fun voices(lang: String): String {
+        val loc = Locale.forLanguageTag(lang)
+        val arr = JSONArray()
+        runCatching {
+            tts?.voices?.filter { it.locale.language == loc.language }?.sortedBy { it.name }?.forEach {
+                arr.put(JSONObject().put("name", it.name).put("q", it.quality).put("net", it.isNetworkConnectionRequired))
+            }
+        }
+        return arr.toString()
+    }
+
+    @JavascriptInterface
+    fun synth(text: String, lang: String, voiceName: String, pitch: Float, rate: Float, cb: Int) {
+        if (!ttsReady) { act.js("jarvisNative.onSynth($cb, '')"); return }
+        configure(lang, voiceName, pitch, rate)
+        val id = "syn$cb"
+        synthCb[id] = cb
+        val r = tts!!.synthesizeToFile(text, Bundle(), File(ctx.cacheDir, "$id.wav"), id)
+        if (r != TextToSpeech.SUCCESS) { synthCb.remove(id); act.js("jarvisNative.onSynth($cb, '')") }
+    }
+
+    // ---------- Местоположение ----------
+
+    @android.annotation.SuppressLint("MissingPermission")
+    @JavascriptInterface
+    fun location(cb: Int) {
+        if (!has(Manifest.permission.ACCESS_COARSE_LOCATION) && !has(Manifest.permission.ACCESS_FINE_LOCATION)) {
+            act.runOnUiThread { act.permLauncher.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)) }
+            act.js("jarvisNative.onLocation($cb, '')"); return
+        }
+        val lm = ctx.getSystemService(Context.LOCATION_SERVICE) as LocationManager
+        val send = { loc: Location? ->
+            Thread {
+                if (loc == null) { act.js("jarvisNative.onLocation($cb, '')"); return@Thread }
+                var addr = ""
+                runCatching {
+                    @Suppress("DEPRECATION")
+                    Geocoder(ctx, Locale.forLanguageTag("ru")).getFromLocation(loc.latitude, loc.longitude, 1)?.firstOrNull()?.let { a ->
+                        val street = a.thoroughfare?.let { t -> t + (a.subThoroughfare?.let { " $it" } ?: "") }
+                        addr = listOfNotNull(street, a.locality ?: a.subAdminArea, a.countryName).joinToString(", ")
+                    }
+                }
+                act.js("jarvisNative.onLocation($cb, ${q(JSONObject().put("lat", loc.latitude).put("lon", loc.longitude).put("addr", addr).toString())})")
+            }.start()
+        }
+        val last = lm.getProviders(true).mapNotNull { runCatching { lm.getLastKnownLocation(it) }.getOrNull() }.maxByOrNull { it.time }
+        if (last != null && System.currentTimeMillis() - last.time < 30 * 60_000) { send(last); return }
+        if (Build.VERSION.SDK_INT >= 30) {
+            val prov = listOf(LocationManager.NETWORK_PROVIDER, LocationManager.GPS_PROVIDER).firstOrNull { lm.isProviderEnabled(it) }
+            if (prov == null) { send(last); return }
+            var done = false
+            val cancel = android.os.CancellationSignal()
+            lm.getCurrentLocation(prov, cancel, ctx.mainExecutor) { l -> if (!done) { done = true; send(l ?: last) } }
+            android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({ if (!done) { done = true; cancel.cancel(); send(last) } }, 12_000)
+        } else send(last)
+    }
+
+    // ---------- SOS фонариком ----------
+
+    @Volatile private var sosRunning = false
+
+    @JavascriptInterface
+    fun sos(): String {
+        if (sosRunning) { sosRunning = false; return "SOS остановлен" }
+        sosRunning = true
+        Thread {
+            val cm = ctx.getSystemService(Context.CAMERA_SERVICE) as CameraManager
+            val id = runCatching { cm.cameraIdList.first { cm.getCameraCharacteristics(it).get(CameraCharacteristics.FLASH_INFO_AVAILABLE) == true } }.getOrNull()
+            if (id == null) { sosRunning = false; return@Thread }
+            val dot = 200L; val dash = 600L
+            val pattern = listOf(dot, dot, dot, dash, dash, dash, dot, dot, dot)
+            repeat(5) {
+                for (d in pattern) {
+                    if (!sosRunning) break
+                    runCatching { cm.setTorchMode(id, true) }; Thread.sleep(d)
+                    runCatching { cm.setTorchMode(id, false) }; Thread.sleep(200)
+                }
+                if (!sosRunning) return@repeat
+                Thread.sleep(1200)
+            }
+            runCatching { cm.setTorchMode(id, false) }
+            sosRunning = false
+        }.start()
+        return "Подаю сигнал SOS фонариком. Скажите «SOS» ещё раз, чтобы остановить"
     }
 
     private fun has(p: String) = ContextCompat.checkSelfPermission(ctx, p) == PackageManager.PERMISSION_GRANTED
@@ -357,12 +475,15 @@ class JarvisBridge(private val act: MainActivity) {
     // ---------- Речь ----------
 
     @JavascriptInterface
-    fun listen(lang: String) = act.runOnUiThread {
+    fun listen(lang: String, passive: Boolean) = act.runOnUiThread {
         if (!has(Manifest.permission.RECORD_AUDIO)) {
             act.permLauncher.launch(arrayOf(Manifest.permission.RECORD_AUDIO))
             act.js("jarvisNative.onSpeechError('нужен доступ к микрофону')"); return@runOnUiThread
         }
-        if (!SpeechRecognizer.isRecognitionAvailable(ctx)) { dialogListen(lang); return@runOnUiThread }
+        if (!SpeechRecognizer.isRecognitionAvailable(ctx)) {
+            if (passive) act.js("jarvisNative.onSpeechError('')") else dialogListen(lang)
+            return@runOnUiThread
+        }
         recognizer?.destroy()
         recognizer = SpeechRecognizer.createSpeechRecognizer(ctx).apply {
             setRecognitionListener(object : RecognitionListener {
@@ -381,7 +502,7 @@ class JarvisBridge(private val act: MainActivity) {
                         // Сервис занят или недоступен — пробуем системное окно распознавания
                         SpeechRecognizer.ERROR_CLIENT, SpeechRecognizer.ERROR_RECOGNIZER_BUSY, SpeechRecognizer.ERROR_SERVER,
                         SpeechRecognizer.ERROR_LANGUAGE_NOT_SUPPORTED, SpeechRecognizer.ERROR_LANGUAGE_UNAVAILABLE,
-                        SpeechRecognizer.ERROR_SERVER_DISCONNECTED -> { dialogListen(lang); return }
+                        SpeechRecognizer.ERROR_SERVER_DISCONNECTED -> { if (passive) "" else { dialogListen(lang); return } }
                         else -> "код $error"
                     }
                     act.js("jarvisNative.onSpeechError(${q(m)})")
@@ -416,15 +537,7 @@ class JarvisBridge(private val act: MainActivity) {
     @JavascriptInterface
     fun speak(text: String, lang: String) {
         if (!ttsReady) { act.js("jarvisNative.onTtsDone()"); return }
-        val loc = Locale.forLanguageTag(lang)
-        tts?.language = loc
-        // Лучший голос телефона для этого языка (без интернета, если есть) и спокойная «дворецкая» подача
-        runCatching {
-            tts?.voices?.filter { it.locale.language == loc.language && !it.isNetworkConnectionRequired }
-                ?.maxByOrNull { it.quality }?.let { tts?.voice = it }
-        }
-        tts?.setPitch(0.85f)
-        tts?.setSpeechRate(0.95f)
+        configure(lang, "", 0.85f, 0.95f)
         tts?.speak(text, TextToSpeech.QUEUE_FLUSH, null, "jarvis")
     }
 

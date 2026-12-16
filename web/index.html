@@ -123,7 +123,8 @@ h2{font-size:26px;margin:8px 0 2px}
 
 <section class="view" id="v-vid">
   <h2>Генерация видео</h2>
-  <p class="hint">Через fal.ai (по умолчанию Kling). Ролик готовится 1–5 минут — можно уйти в другие вкладки.</p>
+  <div class="card" style="padding:12px 16px"><label for="c-vp" style="margin-top:0">Режим</label><select id="c-vp" data-k="videoProvider"><option value="free">Бесплатно — ИИ-кадры + киношное движение камеры</option><option value="fal">fal.ai Kling — настоящая ИИ-анимация (платно)</option></select>
+  <p class="hint">Бесплатный режим рисует 2–4 кадра и монтирует их с плавной камерой и переходами — около минуты. Держите Jarvis открытым, пока идёт монтаж.</p></div>
   <div class="card">
     <label for="vp">Сцена</label>
     <textarea id="vp" placeholder="Например: дрон пролетает над заснеженными горами на рассвете, медленно"></textarea>
@@ -177,6 +178,11 @@ h2{font-size:26px;margin:8px 0 2px}
   <h2>Настройки</h2>
   <p class="hint">Ключи хранятся только на этом устройстве и отправляются напрямую в сервисы.</p>
   <div class="card">
+    <label for="c-brain">Мозг Jarvis</label><select id="c-brain" data-k="brain"><option value="gemini">Google Gemini — бесплатно (рекомендую)</option><option value="openai">OpenAI — платно</option></select>
+    <label for="k-gemini">Бесплатный ключ Gemini (без банковской карты)</label><div class="kr"><input id="k-gemini" data-k="gemini" type="password" placeholder="AIza…"><button class="btn ghost" data-paste="k-gemini">Вставить</button></div>
+    <p class="hint"><a href="https://aistudio.google.com/apikey">Получить бесплатный ключ Gemini →</a> Войдите через Google → «Create API key» → скопируйте. Без ключа Jarvis пробует бесплатный ИИ Pollinations — он слабее и иногда недоступен.</p>
+    <label for="c-fc">ИИ без ключа (запасной)</label><select id="c-fc" data-k="freeChat"><option value="on">Включён</option><option value="off">Выключен</option></select>
+    <p class="hint" style="margin-top:18px;color:var(--ink)">Платные сервисы — по желанию:</p>
     <label for="k-openai">Ключ OpenAI — разговор, фото, голос Jarvis</label><div class="kr"><input id="k-openai" data-k="openai" type="password" placeholder="sk-…"><button class="btn ghost" data-paste="k-openai">Вставить</button></div>
     <p class="hint"><a href="https://platform.openai.com/api-keys">Получить ключ OpenAI →</a></p>
     <label for="k-fal">Ключ fal.ai — видео и фото FLUX</label><div class="kr"><input id="k-fal" data-k="fal" type="password" placeholder="необязательно — нужен для видео"><button class="btn ghost" data-paste="k-fal">Вставить</button></div>
@@ -187,11 +193,19 @@ h2{font-size:26px;margin:8px 0 2px}
   </div>
   <div class="card">
     <label for="c-name">Как Jarvis к вам обращается</label><input id="c-name" data-k="name">
-    <label for="c-rv">Голос ответов Jarvis</label><select id="c-rv" data-k="replyVoice"><option value="openai">Jarvis — OpenAI (рекомендую)</option><option value="eleven">Jarvis — ElevenLabs</option><option value="device">Голос телефона (бесплатно)</option><option value="off">Без голоса</option></select>
+    <label for="c-rv">Голос ответов Jarvis</label><select id="c-rv" data-k="replyVoice"><option value="device">Jarvis — голос телефона, бесплатно</option><option value="openai">Jarvis — OpenAI (платно)</option><option value="eleven">Jarvis — ElevenLabs (платно)</option><option value="off">Без голоса</option></select>
+    <div id="dvbox"><label for="c-dv">Голос телефона</label><select id="c-dv" data-k="devVoice"></select>
+    <p class="hint">Перебирайте голоса и жмите «Прослушать» — выберите самый низкий мужской. Больше голосов: Настройки телефона → Синтез речи → Google → Установить голосовые данные.</p>
+    <div class="two"><div><label for="c-pitch">Тембр (ниже — солиднее)</label><input id="c-pitch" data-k="pitch" type="range" min="0.6" max="1.2" step="0.02"></div>
+    <div><label for="c-rate">Темп речи</label><input id="c-rate" data-k="rate" type="range" min="0.7" max="1.3" step="0.02"></div></div></div>
     <label for="c-fx">Эффект «ИИ-голограмма» на голосе</label><select id="c-fx" data-k="fx"><option value="on">Включён — как в кино</option><option value="off">Выключен — чистый голос</option></select>
     <div class="row" style="margin-top:14px"><button class="btn ghost" id="vtest">Прослушать голос Jarvis</button></div>
+    <label for="c-wake">Слушать «Джарвис» постоянно</label><select id="c-wake" data-k="wake"><option value="off">Выключено — нажимать на кнопку</option><option value="on">Включено — пока Jarvis открыт</option></select>
+    <p class="hint">Когда включено, говорите «Джарвис, включи фонарик». Работает, пока приложение на экране; расходует батарею, телефон может тихо пикать.</p>
+    <label for="c-city">Город для погоды (если геолокация выключена)</label><input id="c-city" data-k="city">
+    <label for="c-cur">Валюта для курсов</label><select id="c-cur" data-k="cur"><option value="AMD">Армянский драм</option><option value="RUB">Российский рубль</option><option value="USD">Доллар США</option><option value="EUR">Евро</option><option value="GEL">Грузинский лари</option><option value="KZT">Тенге</option></select>
     <label for="c-lang">Язык распознавания</label><select id="c-lang" data-k="lang"><option value="ru-RU">Русский</option><option value="hy-AM">Հայերեն</option><option value="en-US">English</option><option value="uk-UA">Українська</option></select>
-    <label for="c-ip">Фото через</label><select id="c-ip" data-k="imgProvider"><option value="openai">OpenAI</option><option value="fal">fal.ai (FLUX)</option></select>
+    <label for="c-ip">Фото через</label><select id="c-ip" data-k="imgProvider"><option value="free">Бесплатно (Pollinations FLUX)</option><option value="openai">OpenAI (платно)</option><option value="fal">fal.ai (FLUX)</option></select>
   </div>
   <details class="card"><summary>Модели (для опытных)</summary>
     <label for="m1">Модель чата OpenAI</label><input id="m1" data-k="chatModel">
@@ -243,14 +257,16 @@ const enc=encodeURIComponent,sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 /* ---------- настройки ---------- */
-const DEF={fx:'on',openai:'',fal:'',eleven:'',name:'сэр',replyVoice:'openai',lang:'ru-RU',imgProvider:'openai',
+const DEF={fx:'on',brain:'gemini',gemini:'',gemModel:'gemini-flash-latest',freeChat:'on',videoProvider:'free',devVoice:'',pitch:'0.82',rate:'0.92',wake:'off',city:'Ереван',cur:'AMD',openai:'',fal:'',eleven:'',name:'сэр',replyVoice:'device',lang:'ru-RU',imgProvider:'free',
  chatModel:'gpt-4.1-mini',imgModel:'gpt-image-1',falImg:'fal-ai/flux/dev',
  videoModel:'fal-ai/kling-video/v2.1/standard/text-to-video',videoI2V:'fal-ai/kling-video/v2.1/standard/image-to-video',
- voiceProvider:'openai',ttsModel:'gpt-4o-mini-tts',ttsVoice:'onyx',elevenVoice:'pNInz6obpgDQGcFmaJgB',elevenModel:'eleven_multilingual_v2'};
+ voiceProvider:'device',ttsModel:'gpt-4o-mini-tts',ttsVoice:'onyx',elevenVoice:'pNInz6obpgDQGcFmaJgB',elevenModel:'eleven_multilingual_v2'};
 const store=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}};
 let C={...DEF,...(store('jarvis.cfg')||{})};if(!C.name)C.name='сэр';
+// переход на бесплатный режим, если платных ключей нет
+if(!C.openai){if(C.imgProvider==='openai')C.imgProvider='free';if(C.replyVoice==='openai')C.replyVoice='device'}if(!C.fal&&C.imgProvider==='fal')C.imgProvider='free';if(!C.fal)C.videoProvider='free';if(!C.openai&&C.voiceProvider==='openai')C.voiceProvider='device';
 const save=()=>store('jarvis.cfg',C);
-const need=k=>{if(!C[k]){tab('cfg');throw new Error({openai:'Нужен ключ OpenAI',fal:'Нужен ключ fal.ai',eleven:'Нужен ключ ElevenLabs'}[k]+' — добавьте его в настройках.')}};
+const need=k=>{if(!C[k]){tab('cfg');throw new Error({openai:'Нужен ключ OpenAI',fal:'Нужен ключ fal.ai',eleven:'Нужен ключ ElevenLabs',gemini:'Нужен бесплатный ключ Gemini'}[k]+' — добавьте его в настройках.')}};
 const H=()=>({'Authorization':'Bearer '+C.openai,'Content-Type':'application/json'});
 const FH=()=>({'Authorization':'Key '+C.fal,'Content-Type':'application/json'});
 
@@ -258,10 +274,12 @@ const FH=()=>({'Authorization':'Key '+C.fal,'Content-Type':'application/json'});
 const cbs={};let cid=0;
 window.jarvisNative={
  onHttp(id,r){cbs[id]&&cbs[id](r);delete cbs[id]},
- onSpeech(t){setOrb('idle');heard(t)},
+ onSynth(id,b){cbs[id]&&cbs[id](b);delete cbs[id]},
+ onLocation(id,j){cbs[id]&&cbs[id](j);delete cbs[id]},
+ onSpeech(t){const p=passive;passive=false;setOrb('idle');if(p&&!/(джарвис|jarvis|джервис)/i.test(t))return;heard(t)},
  onPartial(t){$('#q').value=t},
  onSpeechEnd(){if(orb==='listen')setOrb('idle')},
- onSpeechError(e){setOrb('idle');toast('Не расслышал'+(e?': '+e:''))},
+ onSpeechError(e){const p=passive;passive=false;setOrb('idle');if(!p&&e)toast('Не расслышал: '+e)},
  onTtsDone(){if(orb==='speak')setOrb('idle')},
  trigger(c){if(c==='listen'){tab('chat');listen()}},
  test(t){tab('chat');busy=false;handle(t)}
@@ -290,7 +308,10 @@ function tab(t){$$('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+t));$
 $$('[data-tab]').forEach(b=>b.onclick=()=>tab(b.dataset.tab));
 let tt;function toast(m){const e=$('#toast');e.textContent=m;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),3200)}
 let orb='idle';
-function setOrb(s){orb=s;$('#orb').className=s;$('#mic').classList.toggle('on',s==='listen');
+let passive=false;
+function wakeLoop(){if(C.wake!=='on'||document.hidden||busy)return;setTimeout(()=>{if(orb==='idle'&&C.wake==='on'&&!document.hidden&&!busy)listen(true)},900)}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&passive)stopListen();else wakeLoop()});
+function setOrb(s){orb=s;if(s==='idle')wakeLoop();$('#orb').className=s;$('#mic').classList.toggle('on',s==='listen');
  $('#orbt').textContent={idle:'Нажмите и говорите',listen:'Слушаю…',think:'Думаю…',speak:'Говорю… (нажмите, чтобы прервать)'}[s];
  $('#st').textContent={idle:N?'Android · полный доступ':'Веб-версия',listen:'Микрофон включён',think:'Обработка',speak:'Ответ'}[s]}
 const log=$('#log');
@@ -305,19 +326,20 @@ function form(title,fields){return new Promise(ok=>{const d=$('#dlg');$('#dt').t
 
 /* ---------- голос: слушать ---------- */
 let rec;
-function listen(){
- if(orb==='listen'){stopListen();return}
+function listen(pas=false){
+ if(orb==='listen'){if(passive&&!pas){passive=false;stopListen();setTimeout(()=>listen(),300);return}stopListen();return}
+ passive=pas;
  stopAudio();
- if(N&&N.listen){setOrb('listen');N.listen(C.lang);return}
+ if(N&&N.listen){setOrb('listen');if(pas)$('#orbt').textContent='Скажите «Джарвис, …»';N.listen(C.lang,pas);return}
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
  if(!SR){toast('Браузер не умеет распознавать речь — откройте в Chrome или поставьте Android-приложение');return}
  rec=new SR();rec.lang=C.lang;rec.interimResults=true;rec.maxAlternatives=1;
- rec.onresult=e=>{const r=e.results[e.results.length-1];$('#q').value=r[0].transcript;if(r.isFinal){setOrb('idle');heard(r[0].transcript)}};
+ rec.onresult=e=>{const r=e.results[e.results.length-1];if(!passive)$('#q').value=r[0].transcript;if(r.isFinal){const p=passive,t=r[0].transcript;passive=false;setOrb('idle');if(p&&!/(джарвис|jarvis)/i.test(t))return;heard(t)}};
  rec.onerror=e=>{setOrb('idle');toast(e.error==='not-allowed'?'Разрешите доступ к микрофону':'Микрофон: '+e.error)};
  rec.onend=()=>{if(orb==='listen')setOrb('idle')};
  setOrb('listen');try{rec.start()}catch(e){setOrb('idle')}
 }
-function stopListen(){try{N&&N.stopListen?N.stopListen():rec&&rec.stop()}catch(e){}setOrb('idle')}
+function stopListen(){passive=false;try{N&&N.stopListen?N.stopListen():rec&&rec.stop()}catch(e){}setOrb('idle')}
 function heard(t){$('#q').value='';handle(t)}
 
 /* ---------- голос: говорить ---------- */
@@ -330,9 +352,16 @@ async function tts(text,prov,voice,jarvis=false){
  if(/gpt-4o/.test(C.ttsModel))b.instructions=jarvis?JV:'Natural, clear, expressive narration.';
  return api('https://api.openai.com/v1/audio/speech',{headers:H(),body:JSON.stringify(b)},true)
 }
-function deviceSay(t){if(N&&N.speak){N.speak(t,C.lang);return}
+async function deviceBlob(t){if(!(N&&N.synth))return null;
+ const b64=await new Promise(ok=>{const id=++cid;cbs[id]=ok;N.synth(t,C.lang,C.devVoice||'',+C.pitch||0.85,+C.rate||0.95,id)});
+ return b64?new Blob([Uint8Array.from(atob(b64),c=>c.charCodeAt(0))],{type:'audio/wav'}):null}
+async function deviceSay(t){if(N&&N.synth){try{const b=await deviceBlob(t);if(b){await playFx(b);return}}catch(x){}}
+ if(N&&N.speak){N.speak(t,C.lang);return}
  if(!window.speechSynthesis){setOrb('idle');return}const u=new SpeechSynthesisUtterance(t);u.lang=C.lang;u.rate=1.05;u.onend=()=>{if(orb==='speak')setOrb('idle')};speechSynthesis.speak(u)}
 let actx;
+function chime(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const a=actx;if(a.state!=='running')return;const t=a.currentTime;
+ [[523,0],[784,.09],[1046,.18]].forEach(([f,d])=>{const o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.value=f;o.connect(g);g.connect(a.destination);g.gain.setValueAtTime(0,t+d);g.gain.linearRampToValueAtTime(.08,t+d+.02);g.gain.exponentialRampToValueAtTime(.0005,t+d+.6);o.start(t+d);o.stop(t+d+.65)});
+ const n=a.createOscillator(),g2=a.createGain();n.type='sawtooth';n.frequency.setValueAtTime(180,t);n.frequency.exponentialRampToValueAtTime(1400,t+.35);const lp=a.createBiquadFilter();lp.type='lowpass';lp.frequency.value=2200;n.connect(lp);lp.connect(g2);g2.connect(a.destination);g2.gain.setValueAtTime(.025,t);g2.gain.exponentialRampToValueAtTime(.0005,t+.4);n.start(t);n.stop(t+.42)}catch(x){}}
 async function playFx(blob){
  const done=()=>{if(orb==='speak')setOrb('idle')};
  if(C.fx==='off'){audio=new Audio(URL.createObjectURL(blob));audio.onended=done;await audio.play();return}
@@ -358,13 +387,13 @@ async function say(text){
  if(!text||C.replyVoice==='off'){setOrb('idle');return}
  setOrb('speak');
  const prov=C.replyVoice;
- if(prov==='device'||!C[prov==='eleven'?'eleven':'openai']){deviceSay(text);return}
+ if(prov==='device'||!C[prov==='eleven'?'eleven':'openai']){await deviceSay(text.slice(0,1500));return}
  try{await playFx(await tts(text.slice(0,1500),prov,undefined,true))}
  catch(e){deviceSay(text)}
 }
 
 /* ---------- мозг: OpenAI с функциями ---------- */
-const T=(name,description,props={},required=Object.keys(props))=>({type:'function',function:{name,description,parameters:{type:'object',properties:props,required}}});
+const T=(name,description,props={},required=Object.keys(props))=>({type:'function',function:Object.keys(props).length?{name,description,parameters:{type:'object',properties:props,...(required.length?{required}:{})}}:{name,description}});
 const s=d=>({type:'string',description:d}),n=d=>({type:'number',description:d}),e=(...v)=>({type:'string',enum:v});
 const TOOLS=[
  T('call','Позвонить контакту или на номер',{target:s('Имя контакта как в телефонной книге или номер')}),
@@ -392,25 +421,45 @@ const TOOLS=[
  T('generate_video','Сгенерировать видеоролик (готовится несколько минут)',{prompt:s('описание сцены и движения камеры на английском'),duration:e('5','10'),aspect:e('9:16','16:9','1:1')},['prompt']),
  T('generate_voice','Озвучить текст и сохранить аудиофайл',{text:s('текст для озвучки')}),
  T('note','Сохранить заметку',{text:s('текст')}),
- T('notes','Прочитать сохранённые заметки')
+ T('notes','Прочитать сохранённые заметки'),
+ T('weather','Погода сейчас и прогноз на завтра',{city:s('город; пусто — где пользователь сейчас')},[]),
+ T('currency','Курсы валют',{code:s('код валюты: USD, EUR, RUB и т.д.; пусто — основные')},[]),
+ T('calc','Точно посчитать математическое выражение',{expression:s('например (25*4)/3')}),
+ T('wiki','Справка из Википедии о человеке, месте или понятии',{query:s('что искать')}),
+ T('whereami','Где я сейчас: адрес и карта'),
+ T('briefing','Утренняя сводка: дата, погода, батарея, заметки'),
+ T('sos','Подать сигнал SOS фонариком'),
+ T('random','Случайное: монетка, кубик или число',{kind:e('coin','dice','number'),min:n('от'),max:n('до')},['kind'])
 ];
-const SYS=()=>`Ты — J.A.R.V.I.S., личный ИИ-ассистент в телефоне. Отвечай на языке пользователя, коротко (1–3 предложения, это озвучивается), с лёгкой британской учтивостью и иронией. Обращайся к пользователю «${C.name}». Ты управляешь телефоном через функции — вызывай их, когда просят действие, можно несколько подряд. Сообщай только то, что реально вернула функция. Для картинок и видео сам пиши выразительный промпт на английском. Сейчас ${new Date().toLocaleString('ru-RU')}. Платформа: ${N?'Android-приложение с доступом к системе':'веб-версия в браузере, часть функций ограничена'}.`;
+const SYS=()=>`Ты — J.A.R.V.I.S., личный ИИ-ассистент в телефоне. Отвечай на языке пользователя, коротко (1–3 предложения, это озвучивается), с лёгкой британской учтивостью и иронией. Обращайся к пользователю «${C.name}». Ты управляешь телефоном через функции — вызывай их, когда просят действие, можно несколько подряд. Сообщай только то, что реально вернула функция. Для картинок и видео сам пиши выразительный промпт на английском. Для погоды, курсов, расчётов и фактов используй функции, а не память. Сейчас ${new Date().toLocaleString('ru-RU')}. Платформа: ${N?'Android-приложение с доступом к системе':'веб-версия в браузере, часть функций ограничена'}.`;
 let hist=store('jarvis.hist')||[];
 function trim(){while(hist.length>30)hist.shift();while(hist.length&&hist[0].role!=='user')hist.shift();store('jarvis.hist',hist)}
-const LBL={call:'Звонок',sms:'SMS',open_app:'Приложение',flashlight:'Фонарик',volume:'Громкость',alarm:'Будильник',timer:'Таймер',navigate:'Карты',search:'Поиск',music:'Музыка',media:'Плеер',system:'Система',settings:'Настройки',status:'Состояние',photo:'Камера',generate_image:'Фото',generate_video:'Видео',generate_voice:'Голос',note:'Заметка',notes:'Заметки'};
+const LBL={weather:'Погода',currency:'Курс',calc:'Расчёт',wiki:'Википедия',whereami:'Где я',briefing:'Сводка',sos:'SOS',random:'Случайное',call:'Звонок',sms:'SMS',open_app:'Приложение',flashlight:'Фонарик',volume:'Громкость',alarm:'Будильник',timer:'Таймер',navigate:'Карты',search:'Поиск',music:'Музыка',media:'Плеер',system:'Система',settings:'Настройки',status:'Состояние',photo:'Камера',generate_image:'Фото',generate_video:'Видео',generate_voice:'Голос',note:'Заметка',notes:'Заметки'};
 
+const BR={gemini:{url:'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions',key:'gemini'},openai:{url:'https://api.openai.com/v1/chat/completions',key:'openai'},free:{url:'https://text.pollinations.ai/openai',key:null}};
+function brain(){if(C.brain==='openai'&&C.openai)return 'openai';if(C.gemini)return 'gemini';if(C.openai)return 'openai';return C.freeChat==='off'?null:'free'}
+async function pickGem(){const r=await api('https://generativelanguage.googleapis.com/v1beta/openai/models',{headers:{Authorization:'Bearer '+C.gemini}});
+ const ids=(r.data||[]).map(m=>String(m.id).replace(/^models\//,'')),ok=ids.filter(i=>/flash/.test(i)&&!/(image|tts|live|audio|embed|exp|robotics|native|preview-0)/.test(i));
+ const pick=ok.find(i=>/flash-latest/.test(i))||ok.filter(i=>!/lite/.test(i)).sort().pop()||ok.sort().pop();if(!pick)throw new Error('Не нашёл бесплатную модель Gemini');C.gemModel=pick;save();return pick}
+async function chat(messages,tools=TOOLS){const b=brain(),B=BR[b],h={'Content-Type':'application/json'};if(B.key)h.Authorization='Bearer '+C[B.key];
+ const body=()=>JSON.stringify({model:b==='gemini'?C.gemModel:b==='openai'?C.chatModel:'openai',messages,...(tools?{tools}:{})});
+ try{return await api(B.url,{headers:h,body:body()})}catch(e){
+  if(b==='gemini'&&/(404|not found|not supported|is not found)/i.test(e.message)){await pickGem();return api(B.url,{headers:h,body:body()})}
+  if(b==='gemini'&&/429/.test(e.message))throw new Error('Бесплатный лимит Gemini на эту минуту исчерпан — подождите минуту и повторите.');
+  if(b==='free')throw new Error('Бесплатный ИИ без ключа сейчас не отвечает. Получите бесплатный ключ Gemini (Настройки → «Получить бесплатный ключ Gemini») — это 2 минуты и без карты.');
+  throw e}}
 let busy=false;
 async function handle(text){
  text=text.trim();if(!text||busy)return;
  stopAudio();addMsg('me',text);
- {let r;try{r=await local(text,!!C.openai)}catch(x){r=x.message}if(r!==false){addMsg('ai',r);say(r);return}}
- if(!C.openai){const m='Для свободного разговора добавьте ключ OpenAI в настройках. Без ключа я выполняю команды телефона — скажите «Что ты умеешь?», чтобы увидеть список.';addMsg('ai',m);say('Для разговора нужен ключ OpenAI. Команды телефона я выполняю и без него.');return}
+ {let r;try{r=await local(text,!!brain())}catch(x){r=x.message}if(r!==false){addMsg('ai',r);say(r);return}}
+ if(!brain()){const m='Для свободного разговора включите бесплатный ИИ в настройках. Без ключа я выполняю команды телефона — скажите «Что ты умеешь?», чтобы увидеть список.';addMsg('ai',m);say('Для разговора нужен ключ OpenAI. Команды телефона я выполняю и без него.');return}
  busy=true;setOrb('think');
  hist.push({role:'user',content:text});trim();
  try{
   for(let i=0;i<6;i++){
-   const r=await api('https://api.openai.com/v1/chat/completions',{headers:H(),body:JSON.stringify({model:C.chatModel,messages:[{role:'system',content:SYS()},...hist],tools:TOOLS})});
-   const m=r.choices[0].message;hist.push(m);
+   const r=await chat([{role:'system',content:SYS()},...hist]);
+   const m=r.choices[0].message;if(m.content==null)m.content='';hist.push(m);
    if(!m.tool_calls?.length){trim();addMsg('ai',m.content||'Готово.');busy=false;say(m.content);return}
    for(const tc of m.tool_calls){let a={};try{a=JSON.parse(tc.function.arguments||'{}')}catch(x){}
     let out;try{out=await run(tc.function.name,a)}catch(x){out='Ошибка: '+x.message}
@@ -490,7 +539,16 @@ const RULES=[
  [/^(?:включи|поставь|сыграй|играй)\s+(?:музыку|песню|трек)\s*(.*)/,(l,m)=>run('music',{query:m[1]||'музыка'})],
  // карты и поиск
  [/(?:маршрут|как доехать|как добраться|как дойти|проложи путь|навигаци[а-яa-z]*|поехали|вези меня|отвези меня)\s*(?:до|в|на|к)?\s+(.+)/,(l,m)=>run('navigate',{destination:m[1]})],
- [/(где я|мое местоположение|покажи меня на карте)/,()=>run('navigate',{destination:'Current Location'})],
+ [/(где я|мое местоположение|покажи меня на карте|где мы)/,()=>run('whereami',{})],
+ [/(погод|температур|на улице|холодно ли|жарко ли|будет ли дождь|нужен ли зонт|брать ли зонт)/,l=>{const m=l.match(/(?:в|во)\s+([а-яa-z-]+(?:\s[а-яa-z-]+)?)\s*(?:сегодня|завтра)?$/);return run('weather',{city:m&&!/^(городе|улице)$/.test(m[1])?m[1]:''})}],
+ [/(курс|сколько стоит|почем)\s*(доллар|евро|рубл|драм|юан|фунт|лари|тенге|лир|валют)/,l=>run('currency',{code:/евро/.test(l)?'EUR':/рубл/.test(l)?'RUB':/юан/.test(l)?'CNY':/фунт/.test(l)?'GBP':/лари/.test(l)?'GEL':/тенге/.test(l)?'KZT':/лир/.test(l)?'TRY':/доллар/.test(l)?'USD':''})],
+ [/^(?:сколько будет|посчитай|вычисли|реши)\s+(.+)/,(l,m)=>run('calc',{expression:m[1]})],
+ [/(монетк|орел или решка|орёл или решка)/,()=>run('random',{kind:'coin'})],
+ [/(кубик|брось кости|кинь кости)/,()=>run('random',{kind:'dice'})],
+ [/случайное число(?:\s+от\s+(\d+)\s+до\s+(\d+))?/,(l,m)=>run('random',{kind:'number',min:+(m[1]||1),max:+(m[2]||100)})],
+ [/(?:^|\s)(sos|сос|сигнал бедствия)(?:\s|$)/,()=>run('sos',{})],
+ [/^(доброе утро|брифинг|сводка|утренняя сводка|что у нас сегодня|доложи обстановку|статус систем)$/,()=>run('briefing',{})],
+ [/^(?:кто такой|кто такая|кто такие|что такое|расскажи про|расскажи о|что значит)\s+(.+)/,(l,m)=>run('wiki',{query:m[1]}),true],
  [/^(?:найди|поищи|загугли|погугли)\s+(?:в интернете\s+)?(.+)/,(l,m)=>run('search',{query:m[1]})],
  // камера и состояние
  [/^(?:сделай |открой )?(селфи|фронтальн[а-яa-z]* камер[а-яa-z]*)$/,()=>run('photo',{front:true})],
@@ -506,7 +564,7 @@ const RULES=[
  [/^(?:озвучь|скажи голосом|прочитай вслух)\s+(.+)/,(l,m)=>run('generate_voice',{text:m[1]}),true],
  // приложения — последним, чтобы не перехватывать «открой камеру» и т.п.
  [/^(?:открой|запусти|зайди в|включи приложение|открой приложение)\s+(.+)/,(l,m)=>run('open_app',{name:m[1]})],
- [/^(привет|здравствуй|добрый (?:день|вечер)|доброе утро|ты тут|ты здесь)$/,()=>`К вашим услугам, ${C.name}.`,true]
+ [/^(привет|здравствуй|добрый (?:день|вечер)|ты тут|ты здесь)$/,()=>`К вашим услугам, ${C.name}.`,true]
 ];
 async function local(text,hasAI){
  const l=norm(text);if(!l)return false;
@@ -524,6 +582,8 @@ const CMDS=[
  ['Карты и поиск',['Маршрут до площади Республики','Как доехать до аэропорта Звартноц','Где я?','Найди курс доллара']],
  ['Заметки',['Запомни купить молоко','Мои заметки','Удали все заметки']],
  ['Генерация',['Нарисуй кота-астронавта в неоновом городе','Сними видео волны разбиваются о скалы на закате','Озвучь добрый вечер сэр']],
+ ['Погода и информация',['Какая погода?','Погода в Гюмри','Брать ли зонт?','Курс доллара','Курс евро','Кто такой Никола Тесла','Где я?','Доброе утро']],
+ ['Полезное',['Сколько будет 15 процентов от 2400','Посчитай 125 умножить на 8','Подбрось монетку','Брось кубик','Случайное число от 1 до 50','SOS']],
  ['Управление Jarvis',['Что ты умеешь?','Стоп']]
 ];
 function renderCmds(){$('#cmds').innerHTML='<h2 style="font-size:20px">Что сказать Jarvis</h2><p class="hint">Говорите своими словами — эти фразы понимаются сразу, даже без интернета для ИИ. Нажмите на фразу — она появится в строке ввода, отправьте её или скажите голосом.</p>'+
@@ -573,16 +633,59 @@ async function run(k,a){switch(k){
  case 'status':return N?N.status():webStatus();
  case 'photo':if(N)return a.front?N.selfie():N.takePhoto();$('#cam').click();return 'Открываю камеру';
  case 'generate_image':{const src=(await genImage(a.prompt,a.size||'1024x1024',1))[0];addMsg('ai','',`<img src="${esc(src)}" alt="">`);return 'Изображение готово, сохранено во вкладке «Фото»'}
- case 'generate_video':{genVideo(a.prompt,a.duration||'5',a.aspect||'9:16').then(u=>{addMsg('ai','Видео готово, '+C.name+'.',`<video src="${esc(u)}" controls playsinline></video>`);say('Видео готово, '+C.name)}).catch(x=>addMsg('ai','Видео: '+x.message));return 'Видео запущено, будет готово через 1–5 минут'}
+ case 'generate_video':{tab('chat');genVideo(a.prompt,a.duration||'5',a.aspect||'9:16').then(u=>{addMsg('ai','Видео готово, '+C.name+'.',`<video src="${esc(u)}" controls playsinline></video>`);say('Видео готово, '+C.name)}).catch(x=>addMsg('ai','Видео: '+x.message));return C.videoProvider==='fal'&&C.fal?'Видео запущено, будет готово через 1–5 минут':'Готовлю бесплатное видео из ИИ-кадров, около минуты'}
  case 'generate_voice':{await genVoice(a.text,C.voiceProvider==='device'?'openai':C.voiceProvider);return 'Аудио готово — во вкладке «Голос»'}
  case 'note':{const ns=store('jarvis.notes')||[];ns.unshift({t:a.text,d:new Date().toLocaleString('ru-RU')});store('jarvis.notes',ns);return 'Записал: '+a.text}
+ case 'weather':return weather(a.city);
+ case 'currency':return currency(a.code);
+ case 'calc':return calc(a.expression);
+ case 'wiki':return wiki(a.query);
+ case 'whereami':{const L=await getLoc();if(!L)return 'Не удалось определить местоположение — включите геолокацию';openUrl(`https://www.google.com/maps/search/?api=1&query=${L.lat},${L.lon}`,'Открываю карту');return L.addr?'Вы здесь: '+L.addr:`Ваши координаты: ${L.lat.toFixed(4)}, ${L.lon.toFixed(4)}`}
+ case 'briefing':return briefing();
+ case 'sos':return N&&N.sos?N.sos():'SOS фонариком доступен в Android-приложении';
+ case 'random':{if(a.kind==='coin')return Math.random()<.5?'Орёл':'Решка';if(a.kind==='dice')return 'Выпало '+(1+Math.floor(Math.random()*6));const lo=Math.round(a.min??1),hi=Math.round(a.max??100);return 'Случайное число: '+(lo+Math.floor(Math.random()*(hi-lo+1)))}
  case 'notes':{const ns=store('jarvis.notes')||[];return ns.length?ns.slice(0,10).map((x,i)=>`${i+1}. ${x.t}`).join('\n'):'Заметок пока нет'}
  default:return 'Неизвестная команда'}}
 
+/* ---------- бесплатные сервисы: погода, курсы, Википедия, расчёты ---------- */
+function getLoc(){if(!(N&&N.location))return new Promise(ok=>{if(!navigator.geolocation)return ok(null);navigator.geolocation.getCurrentPosition(p=>ok({lat:p.coords.latitude,lon:p.coords.longitude,addr:''}),()=>ok(null),{timeout:10000,maximumAge:1800000})});
+ return new Promise(ok=>{const id=++cid;cbs[id]=j=>{try{ok(j?JSON.parse(j):null)}catch(x){ok(null)}};N.location(id)})}
+const WMO={0:'ясно',1:'преимущественно ясно',2:'переменная облачность',3:'пасмурно',45:'туман',48:'изморозь и туман',51:'лёгкая морось',53:'морось',55:'сильная морось',56:'ледяная морось',57:'ледяная морось',61:'небольшой дождь',63:'дождь',65:'сильный дождь',66:'ледяной дождь',67:'ледяной дождь',71:'небольшой снег',73:'снег',75:'сильный снег',77:'снежная крупа',80:'ливень',81:'ливни',82:'сильный ливень',85:'снегопад',86:'сильный снегопад',95:'гроза',96:'гроза с градом',99:'сильная гроза с градом'};
+async function weather(city){let lat,lon,name;
+ if(city){let r;for(const c of [city,city.replace(/[еиуя]$/,''),city.replace(/[еиуя]$/,'а')]){r=(await api('https://geocoding-api.open-meteo.com/v1/search?count=1&language=ru&name='+enc(c))).results?.[0];if(r)break}if(!r)return 'Не нашёл город «'+city+'»';lat=r.latitude;lon=r.longitude;name=r.name}
+ else{const L=await getLoc();if(L){lat=L.lat;lon=L.lon;name=(L.addr||'').split(', ').slice(-2,-1)[0]||'вашем районе'}else{const r=(await api('https://geocoding-api.open-meteo.com/v1/search?count=1&language=ru&name='+enc(C.city))).results?.[0];if(!r)return 'Укажите город в настройках';lat=r.latitude;lon=r.longitude;name=r.name}}
+ const w=await api(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,relative_humidity_2m&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,weather_code&timezone=auto&forecast_days=2&wind_speed_unit=ms`);
+ const c=w.current,d=w.daily,R=Math.round,rain=d.precipitation_probability_max[0];
+ return `${name?'В '+name+' сейчас':'Сейчас'} ${R(c.temperature_2m)}°, ${WMO[c.weather_code]||'—'}, ощущается как ${R(c.apparent_temperature)}°, ветер ${R(c.wind_speed_10m)} м/с. Сегодня от ${R(d.temperature_2m_min[0])} до ${R(d.temperature_2m_max[0])}°${rain!=null?', вероятность осадков '+rain+'%':''}. Завтра ${R(d.temperature_2m_min[1])}…${R(d.temperature_2m_max[1])}°, ${WMO[d.weather_code[1]]||''}.${rain>=50?' Зонт лучше взять.':''}`}
+async function currency(code){const r=await api('https://open.er-api.com/v6/latest/USD'),R=r.rates,base=C.cur||'AMD';
+ const v=c=>{const x=R[base]/R[c];return x>=100?Math.round(x).toString():x.toFixed(2)};
+ const list=code&&code!==base?[code.toUpperCase()]:['USD','EUR','RUB'].filter(c=>c!==base);
+ if(code&&!R[code.toUpperCase()])return 'Не знаю валюту '+code;
+ return list.map(c=>`1 ${c} = ${v(c)} ${base}`).join(', ')+'. Данные open.er-api.com, обновляются раз в сутки.'}
+function calc(ex){let e=' '+String(ex).toLowerCase().replace(/,/g,'.')+' ';
+ e=e.replace(/(\d+(?:\.\d+)?)\s*(?:процент\S*|%)\s*от\s*(\d+(?:\.\d+)?)/g,'($1/100*$2)').replace(/плюс|прибавить/g,'+').replace(/минус|отнять/g,'-').replace(/разделить на|делить на|поделить на|÷|:/g,'/').replace(/умножить на|умножь на|помножить на|на(?=\s*\d)|×|х(?=\s*\d)|x/g,'*').replace(/в степени|\^/g,'**').replace(/корень из\s*(\d+(?:\.\d+)?)/g,'Math.sqrt($1)');
+ const clean=e.replace(/Math\.sqrt/g,'');if(/[^0-9+\-*/().\s]/.test(clean))return 'Не понял выражение — скажите, например, «сколько будет 25 умножить на 4»';
+ try{const v=Function('return ('+e+')')();if(!isFinite(v))return 'Так посчитать нельзя';return 'Получается '+(Math.round(v*1e6)/1e6).toLocaleString('ru-RU')}catch(x){return 'Не понял выражение'}}
+async function wiki(q){const W='https://ru.wikipedia.org';let t=q.trim();
+ try{const s=await api(W+'/w/rest.php/v1/search/title?limit=1&q='+enc(t));if(s.pages?.[0])t=s.pages[0].key}catch(x){}
+ try{const r=await api(W+'/api/rest_v1/page/summary/'+enc(t));const tx=(r.extract||'').split(/(?<=[.!?])\s+/).slice(0,3).join(' ');return tx?tx+' (Википедия)':'В Википедии ничего не нашёл'}catch(x){return 'В Википедии ничего не нашёл про «'+q+'»'}}
+async function briefing(){const h=new Date().getHours(),p=[`${h<5?'Доброй ночи':h<12?'Доброе утро':h<18?'Добрый день':'Добрый вечер'}, ${C.name}. Сегодня ${new Date().toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'})}, ${new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})}.`];
+ try{p.push(await weather(''))}catch(x){}
+ try{p.push(N?N.status():await webStatus())}catch(x){}
+ const ns=store('jarvis.notes')||[];if(ns.length)p.push('Заметок: '+ns.length+'. Первая: '+ns[0].t+'.');
+ return p.join(' ')}
+
 /* ---------- фото ---------- */
+const blobURL=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)});
+async function freeImg(prompt,w,h,seed){const sc=Math.min(1,1024/Math.max(w,h)),url=`https://image.pollinations.ai/prompt/${enc(prompt)}?width=${Math.round(w*sc)}&height=${Math.round(h*sc)}&nologo=true&model=flux&seed=${seed??Math.floor(Math.random()*1e9)}`;
+ let blob;for(let t=0;t<3;t++){try{blob=await api(url,{},true);if(blob.size>2000&&!/json|text|html/.test(blob.type))break}catch(x){}blob=null;await sleep(8000)}
+ if(!blob)throw new Error('Бесплатный сервис картинок сейчас перегружен — попробуйте через минуту');return blobURL(blob)}
 async function genImage(prompt,size,count){
  const out=[];
- if(C.imgProvider==='fal'){need('fal');
+ if(C.imgProvider==='free'||(C.imgProvider==='openai'&&!C.openai)||(C.imgProvider==='fal'&&!C.fal)){
+  const [w,h]=size.split('x').map(Number);
+  for(let i=0;i<count;i++){if(i){$('#ist').textContent=`Картинка ${i+1} из ${count}… (бесплатный сервис: 1 картинка в 15 секунд)`;await sleep(15000)}out.push(await freeImg(prompt,w,h))}
+ }else if(C.imgProvider==='fal'){need('fal');
   const r=await api('https://fal.run/'+C.falImg,{headers:FH(),body:JSON.stringify({prompt,num_images:count,image_size:{'1024x1024':'square_hd','1024x1536':'portrait_4_3','1536x1024':'landscape_4_3'}[size]})});
   r.images.forEach(i=>out.push(i.url));
  }else{need('openai');
@@ -591,7 +694,7 @@ async function genImage(prompt,size,count){
   const r=await api('https://api.openai.com/v1/images/generations',{headers:H(),body:JSON.stringify(b)});
   r.data.forEach(d=>out.push(d.b64_json?'data:image/png;base64,'+d.b64_json:d.url));
  }
- const g=store('jarvis.imgs')||[];out.forEach(src=>{addTile('#igal',src,prompt,'img');if(!src.startsWith('data:'))g.unshift({src,prompt})});store('jarvis.imgs',g.slice(0,30));
+ const g=store('jarvis.imgs')||[];out.forEach(src=>{addTile('#igal',src,prompt,'img');if(!src.startsWith('data:'))g.unshift({src,prompt})});out.forEach(src=>{if(src.startsWith('data:')&&src.length<400000)g.unshift({src,prompt})});store('jarvis.imgs',g.slice(0,30));
  return out;
 }
 function addTile(sel,src,prompt,kind,front=true){const d=document.createElement('div');d.className='tile';
@@ -609,7 +712,29 @@ $('#igo').onclick=async()=>{const p=$('#ip').value.trim();if(!p)return toast('О
 /* ---------- видео ---------- */
 let vidImage=null;
 $('#vimg').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{vidImage=r.result;toast('Фото загружено')};r.readAsDataURL(f)};
-async function genVideo(prompt,duration,aspect,image=null){need('fal');
+async function kenBurns(imgs,W,H,dur,job){const cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
+ const mt=['video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'].find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported(t));if(!mt)throw new Error('Это устройство не умеет записывать видео');
+ const rec=new MediaRecorder(cv.captureStream(30),{mimeType:mt,videoBitsPerSecond:5e6}),ch=[];rec.ondataavailable=e=>e.data.size&&ch.push(e.data);const stopped=new Promise(r=>rec.onstop=r);
+ const per=dur/imgs.length,fade=Math.min(.8,per/3);
+ const paint=(img,p,k,al)=>{const s=1.06+.14*p,dir=k%2?1:-1,sc=Math.max(W/img.width,H/img.height)*s,dw=img.width*sc,dh=img.height*sc;x.globalAlpha=al;x.drawImage(img,(W-dw)/2+dir*(p-.5)*W*.06,(H-dh)/2-(p-.5)*H*.03,dw,dh);x.globalAlpha=1};
+ const vg=x.createRadialGradient(W/2,H/2,Math.min(W,H)*.35,W/2,H/2,Math.max(W,H)*.75);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.55)');
+ rec.start(250);const t0=performance.now();
+ await new Promise(res=>{const tick=()=>{const t=(performance.now()-t0)/1000;if(t>=dur)return res();const i=Math.min(imgs.length-1,Math.floor(t/per));
+  x.fillStyle='#000';x.fillRect(0,0,W,H);paint(imgs[i],(t-i*per)/per,i,1);if(i+1<imgs.length&&t>(i+1)*per-fade)paint(imgs[i+1],0,i+1,(t-((i+1)*per-fade))/fade);
+  x.fillStyle=vg;x.fillRect(0,0,W,H);if(t<.5){x.fillStyle=`rgba(0,0,0,${1-t/.5})`;x.fillRect(0,0,W,H)}if(t>dur-.5){x.fillStyle=`rgba(0,0,0,${(t-dur+.5)/.5})`;x.fillRect(0,0,W,H)}
+  job&&job('монтаж · '+Math.round(t/dur*100)+'%');requestAnimationFrame(tick)};tick()});
+ rec.stop();await stopped;return URL.createObjectURL(new Blob(ch,{type:'video/webm'}))}
+const loadImg=src=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(new Error('Не удалось загрузить кадр'));i.src=src});
+async function freeVideo(prompt,duration,aspect,image){
+ const n=+duration>=10?4:2,[W,H]=aspect==='16:9'?[1280,720]:aspect==='1:1'?[960,960]:[720,1280];
+ let shots=[', wide establishing shot',', medium shot, dramatic light',', close-up detail',', final shot, epic atmosphere'].map(v=>prompt+v+', cinematic film still, 35mm, highly detailed');
+ if(brain()){try{const r=await chat([{role:'user',content:`Write ${n} English image prompts for consecutive shots of a short cinematic video about: "${prompt}". Same subject, style and setting in every shot, different camera angles. Answer only a JSON array of strings.`}],null);
+  const arr=JSON.parse((r.choices[0].message.content||'').replace(/^[^\[]*/,'').replace(/[^\]]*$/,''));if(Array.isArray(arr)&&arr.length>=n)shots=arr.slice(0,n).map(s=>s+', cinematic film still, highly detailed')}catch(x){}}
+ const j=document.createElement('div');j.className='job';j.innerHTML=`<span>${esc(prompt.slice(0,60))}</span><b>готовлю кадры</b>`;$('#jobs').prepend(j);const job=t=>j.querySelector('b').textContent=t;
+ try{const seed=Math.floor(Math.random()*1e9),imgs=[];if(image)imgs.push(await loadImg(image));
+  for(let i=imgs.length;i<n;i++){job(`кадр ${i+1} из ${n}`);if(i>(image?1:0)||(i&&!image))await sleep(15000);imgs.push(await loadImg(await freeImg(shots[i],W,H,seed+i)))}
+  const url=await kenBurns(imgs,W,H,+duration,job);j.remove();addTile('#vgal',url,prompt,'vid');return url}catch(x){j.remove();throw x}}
+async function genVideo(prompt,duration,aspect,image=null){if(C.videoProvider!=='fal'||!C.fal)return freeVideo(prompt,duration,aspect,image);need('fal');
  const body={prompt,duration:String(duration),aspect_ratio:aspect};if(image)body.image_url=image;
  const q=await api('https://queue.fal.run/'+(image?C.videoI2V:C.videoModel),{headers:FH(),body:JSON.stringify(body)});
  const j=document.createElement('div');j.className='job';j.innerHTML=`<span>${esc(prompt.slice(0,60))}</span><b>в очереди</b>`;$('#jobs').prepend(j);
@@ -633,10 +758,10 @@ $('#vprov').onchange=voices;
 $('#vvoice').onchange=()=>{const p=$('#vprov').value;if(p==='openai')C.ttsVoice=$('#vvoice').value;if(p==='eleven')C.elevenVoice=$('#vvoice').value;save()};
 $('#eload').onclick=async()=>{try{need('eleven');const r=await api('https://api.elevenlabs.io/v1/voices',{headers:{'xi-api-key':C.eleven}});elv=r.voices.map(v=>[v.voice_id,v.name]);store('jarvis.elv',elv);voices();toast('Загружено голосов: '+elv.length)}catch(x){toast(x.message)}};
 async function genVoice(text,prov){
- if(prov==='device'){deviceSay(text);return}
- const blob=await tts(text,prov,$('#vprov').value===prov?$('#vvoice').value:undefined);const url=URL.createObjectURL(blob);
- const d=document.createElement('div');d.className='card';d.innerHTML=`<p style="margin:0 0 10px">${esc(text.slice(0,140))}</p><audio controls src="${url}" style="width:100%"></audio><div class="row" style="margin-top:8px"><button class="btn ghost">Сохранить MP3</button></div>`;
- d.querySelector('button').onclick=()=>saveMedia(url,'jarvis-voice-'+Date.now()+'.mp3');$('#agal').prepend(d);
+ let blob;if(prov==='device'){blob=await deviceBlob(text);if(!blob){deviceSay(text);return}}
+ else blob=await tts(text,prov,$('#vprov').value===prov?$('#vvoice').value:undefined);const url=URL.createObjectURL(blob);
+ const d=document.createElement('div');d.className='card';d.innerHTML=`<p style="margin:0 0 10px">${esc(text.slice(0,140))}</p><audio controls src="${url}" style="width:100%"></audio><div class="row" style="margin-top:8px"><button class="btn ghost">Сохранить аудио</button></div>`;
+ d.querySelector('button').onclick=()=>saveMedia(url,'jarvis-voice-'+Date.now()+(blob.type.includes('wav')?'.wav':'.mp3'));$('#agal').prepend(d);
  try{await d.querySelector('audio').play()}catch(x){}
 }
 $('#tgo').onclick=async()=>{const t=$('#vt').value.trim();if(!t)return toast('Введите текст');$('#tgo').disabled=true;$('#tst').textContent='Озвучиваю…';
@@ -676,21 +801,26 @@ function renderNotes(){const ns=store('jarvis.notes')||[];if(ns.length)$('#notes
 $('#cam').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{addMsg('me','',`<img src="${r.result}" alt="">`);vidImage=r.result;toast('Фото готово — можно оживить его во вкладке «Видео»')};r.readAsDataURL(f)};
 
 /* ---------- настройки ---------- */
+function devVoices(){const sel=$('#c-dv');if(!(N&&N.voices)){$('#dvbox').hidden=true;return}
+ let v=[];try{v=JSON.parse(N.voices(C.lang))}catch(x){}
+ sel.innerHTML='<option value="">Автоматически — лучший</option>'+v.map((x,i)=>`<option value="${esc(x.name)}">Голос ${i+1}${x.net?' (онлайн)':''} — ${esc(x.name)}</option>`).join('');sel.value=C.devVoice||''}
 function fillCfg(){$$('[data-k]').forEach(i=>{i.value=C[i.dataset.k]??''})}
-$$('[data-k]').forEach(i=>i.onchange=()=>{C[i.dataset.k]=i.value.trim()||(i.dataset.k==='name'?'сэр':'');i.value=C[i.dataset.k];save();toast('Сохранено');if(i.dataset.k==='imgProvider')imgHint()});
+$$('[data-k]').forEach(i=>i.onchange=()=>{C[i.dataset.k]=i.value.trim()||(i.dataset.k==='name'?'сэр':'');i.value=C[i.dataset.k];fillCfg();if(i.dataset.k==='wake'){if(C.wake==='on')wakeLoop();else if(passive)stopListen()}if(i.dataset.k==='lang')devVoices();save();toast('Сохранено');if(i.dataset.k==='imgProvider')imgHint()});
 $$('[data-paste]').forEach(b=>b.onclick=async()=>{let t='';try{t=N&&N.paste?N.paste():await navigator.clipboard.readText()}catch(x){}
  t=(t||'').trim();if(!t)return toast('Буфер обмена пуст — сначала скопируйте ключ');const i=$('#'+b.dataset.paste);i.value=t;i.onchange();});
 $('#chk').onclick=async()=>{const r=[];$('#chkr').textContent='Проверяю…';
  const t=async(name,k,url,h)=>{if(!C[k]){r.push(name+': нет ключа');return}try{await api(url,{headers:h});r.push(name+': работает ✓')}catch(x){r.push(name+': '+x.message)}};
+ if(C.gemini){try{await pickGem();r.push('Gemini (бесплатно): работает ✓ · модель '+C.gemModel)}catch(x){r.push('Gemini: '+x.message)}}else r.push('Gemini: нет ключа — разговор через запасной ИИ без ключа');
  await t('OpenAI','openai','https://api.openai.com/v1/models',{'Authorization':'Bearer '+C.openai});
  await t('ElevenLabs','eleven','https://api.elevenlabs.io/v1/user',{'xi-api-key':C.eleven});
  r.push(C.fal?'fal.ai: ключ сохранён, проверится при первом видео':'fal.ai: нет ключа (нужен только для видео)');
  $('#chkr').textContent='';addMsg('sys',r.join('\n'));toast(r[0]);tab('chat')};
+$('#c-dv').onchange=()=>{C.devVoice=$('#c-dv').value;save();$('#vtest').click()};
 $('#vtest').onclick=()=>{tab('chat');const m=`Добрый вечер, ${C.name}. Все системы работают в штатном режиме. Чем могу быть полезен?`;addMsg('ai',m);say(m)};
 $('#reset').onclick=()=>{const keep={openai:C.openai,fal:C.fal,eleven:C.eleven,name:C.name};C={...DEF,...keep};save();fillCfg();toast('Модели сброшены')};
 $('#clr').onclick=()=>{hist=[];store('jarvis.hist',[]);log.innerHTML='';greet();toast('История очищена')};
 if(N){$('#andCfg').hidden=false;$('#acc').onclick=()=>toast(N.openSettings('accessibility'));$('#perm').onclick=()=>toast(N.requestPerms());$('#asst').onclick=()=>toast(N.openSettings('assistant'))}
-function imgHint(){$('#imgP').textContent=C.imgProvider==='fal'?'Через fal.ai (FLUX). Сменить можно в настройках.':'Через OpenAI. Можно переключить на fal.ai (FLUX) в настройках.'}
+function imgHint(){$('#imgP').textContent=C.imgProvider==='free'?'Бесплатно, без ключа (Pollinations FLUX). Картинка готовится 10–30 секунд.':C.imgProvider==='fal'?'Через fal.ai (FLUX). Сменить можно в настройках.':'Через OpenAI. Можно переключить на fal.ai (FLUX) в настройках.'}
 $('#phP').textContent=N?'Android-приложение: доступны все кнопки. Для «Домой», «Скриншот» и «Блокировка» включите Jarvis в специальных возможностях (Настройки).':'Веб-версия: часть кнопок работает только в Android-приложении — браузер не пускает к системе.';
 
 /* ---------- старт ---------- */
@@ -700,12 +830,13 @@ $$('#chips button').forEach(b=>b.onclick=()=>handle(b.textContent));
 $('#bar').onsubmit=ev=>{ev.preventDefault();handle($('#q').value);$('#q').value=''};
 $('#mic').onclick=listen;
 $('#orb').onclick=()=>orb==='speak'?stopAudio():listen();
-function greet(){const h=new Date().getHours();addMsg('ai',`${h<5?'Доброй ночи':h<12?'Доброе утро':h<18?'Добрый день':'Добрый вечер'}, ${C.name}. Системы в норме.${C.openai?' Слушаю вас.':' Добавьте ключи в настройках (шестерёнка вверху), чтобы включить разговор и генерацию. Простые команды работают уже сейчас.'}`)}
+function greet(){const h=new Date().getHours();addMsg('ai',`${h<5?'Доброй ночи':h<12?'Доброе утро':h<18?'Добрый день':'Добрый вечер'}, ${C.name}. Системы в норме.${C.gemini||C.openai?' Слушаю вас.':' Всё работает бесплатно. Для умного разговора добавьте бесплатный ключ Gemini в настройках (шестерёнка вверху).'}`)}
 for(const m of hist.slice(-8))if((m.role==='user'||m.role==='assistant')&&m.content)addMsg(m.role==='user'?'me':'ai',m.content);
 greet();
 (store('jarvis.imgs')||[]).forEach(x=>addTile('#igal',x.src,x.prompt,'img',false));
 (store('jarvis.vids')||[]).forEach(x=>addTile('#vgal',x.src,x.prompt,'vid',false));
-renderCmds();$('#vprov').value=C.voiceProvider;voices();fillCfg();imgHint();setOrb('idle');
+renderCmds();$('#vprov').value=C.voiceProvider;voices();devVoices();fillCfg();imgHint();setOrb('idle');save();
+setTimeout(chime,400);{const d=new Date().toDateString();if(store('jarvis.greeted')!==d){store('jarvis.greeted',d);setTimeout(()=>say(log.lastChild?.textContent||''),900)}}
 if(!N&&'serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 if(N&&N.ready)N.ready();
 }

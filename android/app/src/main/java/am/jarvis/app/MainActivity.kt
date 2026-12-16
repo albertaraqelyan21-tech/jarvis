@@ -44,6 +44,8 @@ class MainActivity : AppCompatActivity() {
         add(Manifest.permission.SEND_SMS)
         add(Manifest.permission.READ_CONTACTS)
         add(Manifest.permission.CAMERA)
+        add(Manifest.permission.ACCESS_FINE_LOCATION)
+        add(Manifest.permission.ACCESS_COARSE_LOCATION)
         if (Build.VERSION.SDK_INT >= 33) add(Manifest.permission.POST_NOTIFICATIONS)
     }.toTypedArray()
 
