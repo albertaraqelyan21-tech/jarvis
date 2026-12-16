@@ -446,13 +446,16 @@ async function chat(messages,tools=TOOLS){const b=brain(),B=BR[b],h={'Content-Ty
  try{return await api(B.url,{headers:h,body:body()})}catch(e){
   if(b==='gemini'&&/(404|not found|not supported|is not found)/i.test(e.message)){await pickGem();return api(B.url,{headers:h,body:body()})}
   if(b==='gemini'&&/429/.test(e.message))throw new Error('Бесплатный лимит Gemini на эту минуту исчерпан — подождите минуту и повторите.');
+  if(b==='free'){console.log('free brain error: '+e.message);
+   // запасной ход: без функций и с коротким контекстом
+   try{await sleep(2500);const r=await api(B.url,{headers:h,body:JSON.stringify({model:'openai',messages:[messages[0],...messages.slice(-4).filter(m=>m.role==='user'||(m.role==='assistant'&&!m.tool_calls))]})});return r}catch(e2){console.log('free brain retry error: '+e2.message)}}
   if(b==='free')throw new Error('Бесплатный ИИ без ключа сейчас не отвечает. Получите бесплатный ключ Gemini (Настройки → «Получить бесплатный ключ Gemini») — это 2 минуты и без карты.');
   throw e}}
 let busy=false;
 async function handle(text){
  text=text.trim();if(!text||busy)return;
  stopAudio();addMsg('me',text);
- {let r;try{r=await local(text,!!brain())}catch(x){r=x.message}if(r!==false){addMsg('ai',r);say(r);return}}
+ {let r;try{r=await local(text,!!brain()&&brain()!=='free')}catch(x){r=x.message}if(r!==false){addMsg('ai',r);say(r);return}}
  if(!brain()){const m='Для свободного разговора включите бесплатный ИИ в настройках. Без ключа я выполняю команды телефона — скажите «Что ты умеешь?», чтобы увидеть список.';addMsg('ai',m);say('Для разговора нужен ключ OpenAI. Команды телефона я выполняю и без него.');return}
  busy=true;setOrb('think');
  hist.push({role:'user',content:text});trim();
@@ -656,7 +659,7 @@ async function weather(city){let lat,lon,name;
  else{const L=await getLoc();if(L){lat=L.lat;lon=L.lon;name=(L.addr||'').split(', ').slice(-2,-1)[0]||'вашем районе'}else{const r=(await api('https://geocoding-api.open-meteo.com/v1/search?count=1&language=ru&name='+enc(C.city))).results?.[0];if(!r)return 'Укажите город в настройках';lat=r.latitude;lon=r.longitude;name=r.name}}
  const w=await api(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,relative_humidity_2m&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,weather_code&timezone=auto&forecast_days=2&wind_speed_unit=ms`);
  const c=w.current,d=w.daily,R=Math.round,rain=d.precipitation_probability_max[0];
- return `${name?'В '+name+' сейчас':'Сейчас'} ${R(c.temperature_2m)}°, ${WMO[c.weather_code]||'—'}, ощущается как ${R(c.apparent_temperature)}°, ветер ${R(c.wind_speed_10m)} м/с. Сегодня от ${R(d.temperature_2m_min[0])} до ${R(d.temperature_2m_max[0])}°${rain!=null?', вероятность осадков '+rain+'%':''}. Завтра ${R(d.temperature_2m_min[1])}…${R(d.temperature_2m_max[1])}°, ${WMO[d.weather_code[1]]||''}.${rain>=50?' Зонт лучше взять.':''}`}
+ return `${name?name+': сейчас':'Сейчас'} ${R(c.temperature_2m)}°, ${WMO[c.weather_code]||'—'}, ощущается как ${R(c.apparent_temperature)}°, ветер ${R(c.wind_speed_10m)} м/с. Сегодня от ${R(d.temperature_2m_min[0])} до ${R(d.temperature_2m_max[0])}°${rain!=null?', вероятность осадков '+rain+'%':''}. Завтра ${R(d.temperature_2m_min[1])}…${R(d.temperature_2m_max[1])}°, ${WMO[d.weather_code[1]]||''}.${rain>=50?' Зонт лучше взять.':''}`}
 async function currency(code){const r=await api('https://open.er-api.com/v6/latest/USD'),R=r.rates,base=C.cur||'AMD';
  const v=c=>{const x=R[base]/R[c];return x>=100?Math.round(x).toString():x.toFixed(2)};
  const list=code&&code!==base?[code.toUpperCase()]:['USD','EUR','RUB'].filter(c=>c!==base);
