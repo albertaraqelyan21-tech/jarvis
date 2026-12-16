@@ -690,7 +690,7 @@ async function briefing(){const h=new Date().getHours(),p=[`${h<5?'Доброй 
 
 /* ---------- фото ---------- */
 const blobURL=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)});
-const retryAfter=m=>{const r=/Retry after (\d+)\s*s/i.exec(m||'');return r?+r[1]:(/(402|429|503)/.test(m||'')?15:0)};
+const retryAfter=m=>{const r=/(?:Retry after|wait)\s+(\d+)\s*s/i.exec(m||'');return r?+r[1]:(/(402|429|503)/.test(m||'')?15:0)};
 async function freeImg(prompt,w,h,seed,onWait=()=>{}){const sc=Math.min(1,1024/Math.max(w,h)),url=`https://image.pollinations.ai/prompt/${enc(prompt)}?width=${Math.round(w*sc)}&height=${Math.round(h*sc)}&nologo=true&model=flux&referrer=jarvis-android&seed=${seed??Math.floor(Math.random()*1e9)}`;
  let blob;const t0=Date.now();
  while(Date.now()-t0<300000){let wait=20;try{blob=await api(url,{},true);if(blob.size>2000&&!/json|text|html/.test(blob.type))break;const tx=await blob.text();console.log('free image bad answer: '+tx.slice(0,160));wait=retryAfter(tx)||20}catch(x){console.log('free image error: '+x.message);wait=retryAfter(x.message)||20}
