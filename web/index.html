@@ -441,16 +441,24 @@ function brain(){if(C.brain==='openai'&&C.openai)return 'openai';if(C.gemini)ret
 async function pickGem(){const r=await api('https://generativelanguage.googleapis.com/v1beta/openai/models',{headers:{Authorization:'Bearer '+C.gemini}});
  const ids=(r.data||[]).map(m=>String(m.id).replace(/^models\//,'')),ok=ids.filter(i=>/flash/.test(i)&&!/(image|tts|live|audio|embed|exp|robotics|native|preview-0)/.test(i));
  const pick=ok.find(i=>/flash-latest/.test(i))||ok.filter(i=>!/lite/.test(i)).sort().pop()||ok.sort().pop();if(!pick)throw new Error('Не нашёл бесплатную модель Gemini');C.gemModel=pick;save();return pick}
+let freeModel=null;
+async function freeChat(messages){
+ // бесплатный ИИ без ключа (Pollinations): узнаём доступную модель, иначе — простой текстовый адрес
+ if(!freeModel){try{const m=await api('https://text.pollinations.ai/models');const a=Array.isArray(m)?m:(m.data||m.models||[]);const f=a.map(x=>typeof x==='string'?x:(x.name||x.id)).filter(Boolean);freeModel=f[0]||'-'}catch(x){freeModel='-'}}
+ try{if(freeModel!=='-')return await api('https://text.pollinations.ai/openai',{headers:{'Content-Type':'application/json'},body:JSON.stringify({model:freeModel,messages})})}catch(e){if(!/400/.test(e.message))throw e;console.log('free model '+freeModel+' rejected: '+e.message);freeModel='-'}
+ const b=await api('https://text.pollinations.ai/',{headers:{'Content-Type':'application/json'},body:JSON.stringify({messages})},true);
+ const tx=(await b.text()).trim();if(!tx||/^\s*[{<]/.test(tx)&&/error/i.test(tx))throw new Error('Ошибка 503: '+tx.slice(0,200));
+ return {choices:[{message:{role:'assistant',content:tx}}]}}
 async function chat(messages,tools=TOOLS){const b=brain(),B=BR[b],h={'Content-Type':'application/json'};if(B.key)h.Authorization='Bearer '+C[B.key];
  if(b==='free'){tools=null;messages=[messages[0],...messages.slice(1).filter(m=>m.role==='user'||(m.role==='assistant'&&!m.tool_calls&&m.content)).slice(-6)]}
  const body=()=>JSON.stringify({...(b==='free'?{}:{model:b==='gemini'?C.gemModel:C.chatModel}),messages,...(tools?{tools}:{})});
- try{return await api(B.url,{headers:h,body:body()})}catch(e){
+ try{return b==='free'?await freeChat(messages):await api(B.url,{headers:h,body:body()})}catch(e){
   if(b==='gemini'&&/(404|not found|not supported|is not found)/i.test(e.message)){await pickGem();return api(B.url,{headers:h,body:body()})}
   if(b==='gemini'&&/429/.test(e.message))throw new Error('Бесплатный лимит Gemini на эту минуту исчерпан — подождите минуту и повторите.');
   if(b==='free'){console.log('free brain error: '+e.message);
    // запасной ход: без функций и с коротким контекстом
    const w=retryAfter(e.message);if(w&&w<=60){for(let k=w+2;k>0;k--){$('#orbt').textContent=`Бесплатный ИИ: очередь ${k} с…`;await sleep(1000)}
-    try{return await api(B.url,{headers:h,body:body()})}catch(e2){console.log('free brain retry error: '+e2.message)}}}
+    try{return await freeChat(messages)}catch(e2){console.log('free brain retry error: '+e2.message)}}}
   if(b==='free')throw new Error('Бесплатный ИИ без ключа сейчас перегружен. Получите бесплатный ключ Gemini (Настройки → «Получить бесплатный ключ Gemini») — это 2 минуты и без карты.');
   throw e}}
 let busy=false;
