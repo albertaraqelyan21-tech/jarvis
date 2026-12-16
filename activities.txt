@@ -1,0 +1,1 @@
+    topResumedActivity=ActivityRecord{2c94f5a u0 am.jarvis.app/.MainActivity t15}
